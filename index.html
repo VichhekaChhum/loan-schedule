@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>តារាងសងប្រាក់</title>
-<meta name="claude:search" content="Loan repayment schedule and tracker in Khmer and English, with a language switch. Lists every monthly payment with its due date and remaining balance; tap a month to mark it paid. On a personal site it opens with a username and password and syncs between devices. Several named schedules can be created, saved and deleted. The amount, monthly payment, interest and first date can be changed. Green band with a large remaining balance above a table. Also: debt tracker, installment plan, loan calculator.">
+<meta name="claude:search" content="Loan repayment schedule and tracker in Khmer and English, with a language switch. Lists every monthly payment with its due date and remaining balance; tap a month to mark it paid. On a personal site it opens with a username and password and syncs between devices. Several named schedules can be created, saved, deleted, printed and exported to Word or PDF. The amount, monthly payment, interest and first date can be changed. Green band with a large remaining balance above a table. Also: debt tracker, installment plan, loan calculator.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600&display=swap">
 <style>
@@ -62,6 +62,22 @@ button[aria-pressed=true]{background:var(--green);border-color:var(--green);colo
 .tools{display:flex;flex-wrap:wrap;gap:8px}
 button:disabled{opacity:.5;cursor:default}
 @media(max-width:600px){table{font-size:14px}th,td{padding:7px 3px}th{font-size:13px}button{width:72px}form{grid-template-columns:1fr 1fr}}
+#facts{display:none}
+#export{margin-bottom:14px}
+@page{size:A4;margin:14mm}
+@media print{
+:root,:root[data-theme]{color-scheme:light;--bg:#fff;--ink:#000;--mute:#444;--mist:#fff;--rule:#bbb;--late:#000}
+.tools,#bar,#plans,#f,#msg,#backup,#export,#gate,main h2{display:none!important}
+body{font-size:10.5pt;line-height:1.35}
+header,main{padding:0;background:none;color:#000}
+.top{margin:0 0 6px}h1{font-size:18pt}#left{font-size:20pt}.facts{margin-bottom:8px}
+#facts{display:block;margin:0 0 10px;white-space:pre-wrap}
+table{font-size:10pt}th,td{padding:3px 6px}th{font-size:10pt;color:#000;border-bottom:1.5px solid #000}
+thead{display:table-header-group}tr{break-inside:avoid}
+td small{display:inline;margin-left:8px;font-size:9pt}
+#rows button,#rows button[aria-pressed=true]{all:unset;font-size:10pt}
+#rows button[aria-pressed=true]{font-weight:600}
+}
 </style>
 </head>
 <body class="locked">
@@ -101,6 +117,8 @@ button:disabled{opacity:.5;cursor:default}
 </form>
 <p id="msg" role="status">កំពុងបើកទិន្នន័យ…</p>
 <h2 data-t="plan">កាលវិភាគបង់ប្រាក់</h2>
+<p id="facts"></p>
+<div class="acts" id="export"><button type="button" id="word" data-t="word"></button><button type="button" id="print" data-t="print"></button></div>
 <table>
 <thead><tr><th data-t="no">ខែទី</th><th data-t="due">ថ្ងៃត្រូវបង់</th><th data-t="pay">ប្រាក់បង់</th><th data-t="bal">នៅសល់</th><th data-t="state">ស្ថានភាព</th></tr></thead>
 <tbody id="rows"></tbody>
@@ -130,7 +148,7 @@ km:{title:'តារាងសងប្រាក់',left:'ប្រាក់ន�
   backup:'ទិន្នន័យបម្រុងទុក',backupWhy:'ទិន្នន័យរបស់អ្នក sync ទៅគ្រប់ឧបករណ៍ដែលបាន login។ ទាញយកឯកសារបម្រុងម្ដងម្កាល ព្រោះបើភ្លេច password មិនអាចរកទិន្នន័យវិញបានទេ។ ឯកសារបម្រុងមិនបានចាក់សោទេ។',out:'ទាញយកឯកសារបម្រុង',in:'បើកឯកសារបម្រុង',restored:'បានបើកទិន្នន័យបម្រុង',badFile:'ឯកសារនេះមិនមែនជាទិន្នន័យបម្រុងរបស់ app នេះទេ',
   user:'ឈ្មោះអ្នកប្រើ',pass:'Password',newPass:'Password ថ្មី (យ៉ាងតិច 8 តួ)',again:'វាយ password ម្ដងទៀត',login:'ចូល',logout:'ចាកចេញ',cancel:'បោះបង់',change:'ប្ដូរ password',setup:'បង្កើត account',create:'+ បង្កើត account ផ្សេងទៀត',see:'បង្ហាញ password',firstWhy:'ចូលដោយ account របស់អ្នក ឬបង្កើត account ថ្មី បើមិនទាន់មាន។',userTaken:'ឈ្មោះអ្នកប្រើនេះមានរួចហើយ',
   loginWhy:'ចូលដោយឈ្មោះអ្នកប្រើ និង password ដដែលលើគ្រប់ឧបករណ៍។',setupWhy:'Account នេះប្រើបានលើគ្រប់ឧបករណ៍ ហើយមានតារាងដាច់ដោយឡែក។ Password ចាក់សោទិន្នន័យ ហើយមិនអាចរកវិញបានទេ បើភ្លេច។',
-  forget:'ដក account ចេញពីឧបករណ៍នេះ',forgetSure:u=>`ចុចម្ដងទៀតដើម្បីដក ${u}។ អ្វីដែលមិនទាន់ sync នឹងបាត់`,now:'Password បច្ចុប្បន្ន',badNow:'Password បច្ចុប្បន្នមិនត្រឹមត្រូវ',syncing:'កំពុង sync…',synced:'បានរក្សាទុក និង sync រួច',offline:'បានរក្សាទុកលើឧបករណ៍នេះ។ នឹង sync ពេលមាន internet',noNet:'ភ្ជាប់ internet មិនបាន សូមព្យាយាមម្ដងទៀត',tooMany:'សាក password ច្រើនដងពេក សូមរង់ចាំបន្តិច',taken:'Sync មិនដំណើរការ៖ ឈ្មោះនេះប្រើ password ផ្សេងលើ cloud។ បើអ្នកបានប្ដូរ password សូមចាកចេញ រួចចូលដោយ password ថ្មី។ បើមិនមែនជារបស់អ្នក សូមបង្កើត account ឈ្មោះផ្សេង ហើយប្រើឯកសារបម្រុង',moved:'Password បានប្ដូរលើឧបករណ៍ផ្សេង។ សូមប្រើ password ថ្មី',relogin:'សូមវាយ password ម្ដង ដើម្បីបើក sync',wait:'សូមរង់ចាំ…',badLogin:'ឈ្មោះអ្នកប្រើ ឬ password មិនត្រឹមត្រូវ',badUser:'សូមដាក់ឈ្មោះអ្នកប្រើ',shortPass:'Password ត្រូវមានយ៉ាងតិច 8 តួ',diffPass:'Password ទាំងពីរមិនដូចគ្នា',changed:'បានប្ដូរ password',keep:'ចាំ login លើឧបករណ៍នេះ'},
+  forget:'ដក account ចេញពីឧបករណ៍នេះ',forgetSure:u=>`ចុចម្ដងទៀតដើម្បីដក ${u}។ អ្វីដែលមិនទាន់ sync នឹងបាត់`,now:'Password បច្ចុប្បន្ន',badNow:'Password បច្ចុប្បន្នមិនត្រឹមត្រូវ',syncing:'កំពុង sync…',synced:'បានរក្សាទុក និង sync រួច',offline:'បានរក្សាទុកលើឧបករណ៍នេះ។ នឹង sync ពេលមាន internet',noNet:'ភ្ជាប់ internet មិនបាន សូមព្យាយាមម្ដងទៀត',tooMany:'សាក password ច្រើនដងពេក សូមរង់ចាំបន្តិច',taken:'Sync មិនដំណើរការ៖ ឈ្មោះនេះប្រើ password ផ្សេងលើ cloud។ បើអ្នកបានប្ដូរ password សូមចាកចេញ រួចចូលដោយ password ថ្មី។ បើមិនមែនជារបស់អ្នក សូមបង្កើត account ឈ្មោះផ្សេង ហើយប្រើឯកសារបម្រុង',word:'ទាញយក Word',print:'បោះពុម្ព / PDF',exported:'បានទាញយកឯកសារ Word',moved:'Password បានប្ដូរលើឧបករណ៍ផ្សេង។ សូមប្រើ password ថ្មី',relogin:'សូមវាយ password ម្ដង ដើម្បីបើក sync',wait:'សូមរង់ចាំ…',badLogin:'ឈ្មោះអ្នកប្រើ ឬ password មិនត្រឹមត្រូវ',badUser:'សូមដាក់ឈ្មោះអ្នកប្រើ',shortPass:'Password ត្រូវមានយ៉ាងតិច 8 តួ',diffPass:'Password ទាំងពីរមិនដូចគ្នា',changed:'បានប្ដូរ password',keep:'ចាំ login លើឧបករណ៍នេះ'},
 en:{title:'Loan repayment schedule',left:'Still owed',info:'Loan details',plan:'Payment schedule',
   principal:'Amount owed ($)',monthly:'Monthly payment ($)',rate:'Interest per month (%)',start:'First payment date',
   no:'No.',due:'Due date',pay:'Payment',bal:'Balance',state:'Status',
@@ -144,7 +162,7 @@ en:{title:'Loan repayment schedule',left:'Still owed',info:'Loan details',plan:'
   backup:'Backup',backupWhy:'Your data syncs to every device you log in on. Download a backup now and then, because data cannot be recovered if you forget the password. The backup file is not locked.',out:'Download backup',in:'Open backup',restored:'Backup opened',badFile:'This file is not a backup from this app',
   user:'Username',pass:'Password',newPass:'New password (at least 8 characters)',again:'Repeat password',login:'Log in',logout:'Log out',cancel:'Cancel',change:'Change password',setup:'Create account',create:'+ Create another account',see:'Show password',firstWhy:'Log in with your account, or create one if you do not have one yet.',userTaken:'This username already exists',
   loginWhy:'Use the same username and password on every device.',setupWhy:'This account works on every device and has its own schedules. The password locks your data and cannot be recovered if you forget it.',
-  forget:'Remove account from this device',forgetSure:u=>`Press again to remove ${u}. Anything not yet synced is lost`,now:'Current password',badNow:'The current password is wrong',syncing:'Syncing…',synced:'Saved and synced',offline:'Saved on this device. It will sync when the internet is back',noNet:'Could not reach the internet. Please try again.',tooMany:'Too many attempts. Please wait a while.',taken:'Sync is off: this username has a different password in the cloud. If you changed your password, log out and use the new one. If it is not yours, create an account with another name and use the backup file.',moved:'The password was changed on another device. Use the new password.',relogin:'Enter your password once to turn on sync',wait:'Please wait…',badLogin:'Wrong username or password',badUser:'Enter a username',shortPass:'The password must have at least 8 characters',diffPass:'The two passwords do not match',changed:'Password changed',keep:'Keep me logged in on this device'}
+  forget:'Remove account from this device',forgetSure:u=>`Press again to remove ${u}. Anything not yet synced is lost`,now:'Current password',badNow:'The current password is wrong',syncing:'Syncing…',synced:'Saved and synced',offline:'Saved on this device. It will sync when the internet is back',noNet:'Could not reach the internet. Please try again.',tooMany:'Too many attempts. Please wait a while.',taken:'Sync is off: this username has a different password in the cloud. If you changed your password, log out and use the new one. If it is not yours, create an account with another name and use the backup file.',word:'Download Word',print:'Print / PDF',exported:'Word file downloaded',moved:'The password was changed on another device. Use the new password.',relogin:'Enter your password once to turn on sync',wait:'Please wait…',badLogin:'Wrong username or password',badUser:'Enter a username',shortPass:'The password must have at least 8 characters',diffPass:'The two passwords do not match',changed:'Password changed',keep:'Keep me logged in on this device'}
 };
 let lang='km',note='loading';
 try{if(localStorage.getItem('loan-lang')==='en')lang='en'}catch(e){}
@@ -197,6 +215,58 @@ const label=id=>get(id).name||T.plan1(all().indexOf(id)+1);
 const owed=(l,p,rows)=>Math.round(l.principal*100)-rows.reduce((s,r)=>s+(p[r.n]?r.amount-r.interest:0),0);
 const pick=id=>{cur=id;sure=false;try{localStorage.setItem('loan-current',id)}catch(e){}};
 
+const summary=l=>[[T.principal,l.principal],[T.monthly,l.monthly],[T.rate,l.rate],[T.start,show(l.start)]].map(([k,v])=>`${k}: ${typeof v==='number'?v.toLocaleString('en-US'):v}`).join('   ');
+
+// A .docx is a zip of XML files; stored without compression.
+const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
+const zip=files=>{
+  const enc=new TextEncoder(),parts=[],dir=[];let at=0;
+  const head=(sig,f,mid,extra)=>{
+    const b=new DataView(new ArrayBuffer(sig===0x04034b50?30:46));let o=0;
+    const w=(v,n)=>{n===4?b.setUint32(o,v,true):b.setUint16(o,v,true);o+=n};
+    w(sig,4);for(const v of mid)w(v,2);
+    w(f.crc,4);w(f.data.length,4);w(f.data.length,4);w(f.name.length,2);
+    for(const [v,n] of extra)w(v,n);
+    return new Uint8Array(b.buffer);
+  };
+  // 0x0800 = UTF-8 names; 0x21 = 1 January 1980
+  for(const [n,text] of files){
+    const f={name:enc.encode(n),data:enc.encode(text)};let c=~0;
+    for(const x of f.data)c=CRC[(c^x)&255]^(c>>>8);f.crc=~c>>>0;
+    dir.push(head(0x02014b50,f,[20,20,0x0800,0,0,0x21],[[0,2],[0,2],[0,2],[0,2],[0,4],[at,4]]),f.name);
+    const h=head(0x04034b50,f,[20,0x0800,0,0,0x21],[[0,2]]);
+    parts.push(h,f.name,f.data);at+=h.length+f.name.length+f.data.length;
+  }
+  const size=dir.reduce((s,x)=>s+x.length,0),end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,size,true);end.setUint32(16,at,true);
+  return new Blob([...parts,...dir,end.buffer],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+};
+const wordFile=()=>{
+  const l=get(cur),marks=paid[cur]||{},rows=schedule(l),done=rows.filter(x=>marks[x.n]),today=iso(new Date());
+  const esc=t=>String(t).replace(/[\x00-\x1f]/g,' ').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const run=(t,o={})=>`<w:r><w:rPr>${o.b?'<w:b/><w:bCs/>':''}<w:sz w:val="${o.z||21}"/><w:szCs w:val="${o.z||21}"/></w:rPr><w:t xml:space="preserve">${esc(t)}</w:t></w:r>`;
+  const para=(t,o={})=>`<w:p><w:pPr><w:spacing w:before="0" w:after="${o.after??80}"/><w:jc w:val="${o.right?'right':'left'}"/></w:pPr>${run(t,o)}</w:p>`;
+  const W=[900,3300,1900,1900,1746];
+  const row=(cells,o={})=>`<w:tr><w:trPr><w:cantSplit/>${o.head?'<w:tblHeader/>':''}</w:trPr>${cells.map((t,i)=>`<w:tc><w:tcPr><w:tcW w:w="${W[i]}" w:type="dxa"/>${o.head?'<w:shd w:val="clear" w:color="auto" w:fill="D5F2E3"/>':''}<w:vAlign w:val="center"/></w:tcPr>${para(t,{after:0,z:20,right:i>1,b:o.head||(i===4&&o.paid)})}</w:tc>`).join('')}</w:tr>`;
+  const body=para(T.title,{b:1,z:34})+para(label(cur),{b:1,z:26})
+    +[[T.principal,l.principal.toLocaleString('en-US')],[T.monthly,l.monthly.toLocaleString('en-US')],[T.rate,l.rate],[T.start,show(l.start)]].map(([k,v])=>para(`${k}: ${v}`,{after:20})).join('')
+    +para(`${T.left}: ${money(owed(l,marks,rows))}`,{b:1,z:24,after:20})
+    +para(`${T.done(done.length,rows.length)}   ${T.paidSum(money(done.reduce((s,x)=>s+x.amount,0)))}`,{after:160})
+    +`<w:tbl><w:tblPr><w:tblW w:w="9746" w:type="dxa"/><w:tblBorders>${['top','left','bottom','right','insideH','insideV'].map(b=>`<w:${b} w:val="single" w:sz="4" w:space="0" w:color="AAAAAA"/>`).join('')}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="30" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="30" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${W.map(w=>`<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>`
+    +row([T.no,T.due,T.pay,T.bal,T.state],{head:1})
+    +rows.map(x=>row([x.n,show(x.date),money(x.amount)+(x.interest?` (${T.interest(money(x.interest))})`:''),money(x.bal),marks[x.n]?T.yes:x.date<today?T.late:T.not],{paid:marks[x.n]})).join('')
+    +'</w:tbl>'+para('',{after:0});
+  const xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',ns='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"',pkg='http://schemas.openxmlformats.org/package/2006/',off='http://schemas.openxmlformats.org/officeDocument/2006/relationships/',ct='application/vnd.openxmlformats-officedocument.wordprocessingml.';
+  return zip([
+    ['[Content_Types].xml',`${xml}<Types xmlns="${pkg}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="${ct}document.main+xml"/><Override PartName="/word/styles.xml" ContentType="${ct}styles+xml"/></Types>`],
+    ['_rels/.rels',`${xml}<Relationships xmlns="${pkg}relationships"><Relationship Id="rId1" Type="${off}officeDocument" Target="word/document.xml"/></Relationships>`],
+    ['word/_rels/document.xml.rels',`${xml}<Relationships xmlns="${pkg}relationships"><Relationship Id="rId1" Type="${off}styles" Target="styles.xml"/></Relationships>`],
+    ['word/styles.xml',`${xml}<w:styles ${ns}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Khmer UI"/><w:lang w:val="en-US" w:bidi="km-KH"/></w:rPr></w:rPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>`],
+    ['word/document.xml',`${xml}<w:document ${ns}><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="900" w:right="1080" w:bottom="900" w:left="1080" w:header="500" w:footer="500" w:gutter="0"/></w:sectPr></w:body></w:document>`]
+  ]);
+};
+const fileName=()=>label(cur).replace(/[\\/:*?"<>|\x00-\x1f]/g,' ').trim()||'loan-schedule';
+
 const render=()=>{
   const ids=all();if(ready&&!ids.includes(cur))pick(ids[0]);
   const loan=get(cur),mine=paid[cur]||{};
@@ -217,6 +287,8 @@ const render=()=>{
   $('done').textContent=T.done(done.length,rows.length);
   $('paid').textContent=T.paidSum(money(done.reduce((s,r)=>s+r.amount,0)));
   $('end').textContent=next?T.last(show(rows[rows.length-1].date)):T.clear;
+  $('facts').textContent=summary(loan);
+  $('word').disabled=$('print').disabled=off;
   for(const k of KEYS){const e=$(k);if(document.activeElement!==e)e.value=k==='name'?label(cur):loan[k];e.disabled=!ready}
   const focus=document.activeElement?.dataset?.n;
   $('rows').innerHTML=rows.map(r=>{
@@ -335,7 +407,7 @@ const merge=(base,mine,theirs)=>{
 };
 
 let syncing=false,again=false;
-const quiet=k=>{if(!mode&&!saving&&['saved','local','syncing','synced','offline','restored','changed'].includes(note))say(k)};
+const quiet=k=>{if(!mode&&!saving&&['saved','local','syncing','synced','offline','restored','changed','exported'].includes(note))say(k)};
 const syncOnce=async()=>{
   const v=vault,r=await pull(v);
   if(r&&r.rev!==v.rev){
@@ -436,10 +508,19 @@ const parse=s=>{
 };
 const use=o=>{loans=o.loans;paid=o.paid};
 const load=()=>use(parse(stored()));
+const download=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)};
+$('word').addEventListener('click',()=>{download(wordFile(),fileName()+'.docx');say('exported')});
+$('print').addEventListener('click',()=>{
+  // Browsers offer the page title as the PDF file name.
+  const old=document.title;document.title=fileName();
+  addEventListener('afterprint',()=>{document.title=old},{once:true});
+  print();
+});
+// The claude.ai viewer blocks printing and downloads.
+$('export').hidden=!!window.claude;
 $('out').addEventListener('click',()=>{
   const data=Object.keys(loans).length?{loans,paid}:{loans:{main:FIRST},paid};
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
-  a.download=`loan-schedule-${iso(new Date())}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  download(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}),`loan-schedule-${iso(new Date())}.json`);
 });
 $('in').addEventListener('click',()=>$('file').click());
 $('file').addEventListener('change',async()=>{
