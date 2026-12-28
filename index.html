@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>តារាងសងប្រាក់</title>
-<meta name="claude:search" content="Loan repayment schedule and tracker in Khmer and English, with a language switch. Lists every monthly payment with its due date and remaining balance; tap a month to mark it paid. On a personal site it opens with a username and password. Several named schedules can be created, saved and deleted. The amount, monthly payment, interest and first date can be changed. Green band with a large remaining balance above a table. Also: debt tracker, installment plan, loan calculator.">
+<meta name="claude:search" content="Loan repayment schedule and tracker in Khmer and English, with a language switch. Lists every monthly payment with its due date and remaining balance; tap a month to mark it paid. On a personal site it opens with a username and password and syncs between devices. Several named schedules can be created, saved and deleted. The amount, monthly payment, interest and first date can be changed. Green band with a large remaining balance above a table. Also: debt tracker, installment plan, loan calculator.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600&display=swap">
 <style>
@@ -78,6 +78,7 @@ button:disabled{opacity:.5;cursor:default}
 <p id="gateWhy"></p>
 <form id="g">
 <label for="user"><span data-t="user"></span><input id="user" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="60" value="admin"></label>
+<label for="now" id="nowWrap"><span data-t="now"></span><input id="now" type="password" autocomplete="current-password"></label>
 <label for="pass"><span id="passLabel"></span><input id="pass" type="password"></label>
 <label for="pass2" id="again"><span data-t="again"></span><input id="pass2" type="password" autocomplete="new-password"></label>
 <label for="see" class="check"><input id="see" type="checkbox"><span data-t="see"></span></label>
@@ -126,10 +127,10 @@ km:{title:'តារាងសងប្រាក់',left:'ប្រាក់ន�
   local:'ទិន្នន័យរក្សាទុកតែក្នុង browser នេះប៉ុណ្ណោះ',loadFail:'បើកទិន្នន័យមិនបាន សូមបើកទំព័រនេះម្ដងទៀត',hint:'ចុចប៊ូតុងក្នុងតារាង ពេលបង់ប្រាក់រួច',
   badAmount:'សូមបញ្ចូលចំនួនប្រាក់ធំជាង 0',badRate:'ការប្រាក់ត្រូវនៅចន្លោះ 0 ដល់ 100%',badDate:'សូមជ្រើសរើសថ្ងៃបង់ដំបូង',badPay:'ប្រាក់បង់ប្រចាំខែតិចពេក មិនអាចសងអស់ក្នុង 600 ខែ',
   plans:'តារាងទាំងអស់',add:'+ បង្កើតតារាងថ្មី',name:'ឈ្មោះតារាង',plan1:n=>`តារាង ${n}`,save:'រក្សាទុក',del:'លុបតារាងនេះ',sure:'ចុចម្ដងទៀតដើម្បីលុប',owed:m=>`នៅជំពាក់ ${m}`,badName:'សូមដាក់ឈ្មោះតារាង',
-  backup:'ទិន្នន័យបម្រុងទុក',backupWhy:'ទិន្នន័យរក្សាទុកតែក្នុង browser នេះ។ ទាញយកឯកសារបម្រុង ដើម្បីកុំឲ្យបាត់ ឬយកទៅប្រើលើឧបករណ៍ផ្សេង។ ការបើកឯកសារបម្រុង នឹងជំនួសតារាងដដែល ហើយរក្សាតារាងផ្សេងទៀត។',out:'ទាញយកឯកសារបម្រុង',in:'បើកឯកសារបម្រុង',restored:'បានបើកទិន្នន័យបម្រុង',badFile:'ឯកសារនេះមិនមែនជាទិន្នន័យបម្រុងរបស់ app នេះទេ',
-  user:'ឈ្មោះអ្នកប្រើ',pass:'Password',newPass:'Password ថ្មី (យ៉ាងតិច 8 តួ)',again:'វាយ password ម្ដងទៀត',login:'ចូល',logout:'ចាកចេញ',cancel:'បោះបង់',change:'ប្ដូរ password',setup:'បង្កើត account',create:'+ បង្កើត account ផ្សេងទៀត',see:'បង្ហាញ password',firstWhy:'លើកដំបូង៖ វាយឈ្មោះអ្នកប្រើ និង password (យ៉ាងតិច 8 តួ) ដែលអ្នកចង់ប្រើ។ Browser នេះនឹងចាំវា។',userTaken:'ឈ្មោះអ្នកប្រើនេះមានរួចហើយ',
-  loginWhy:'ទិន្នន័យក្នុង browser នេះត្រូវបានចាក់សោដោយ password។',setupWhy:'Account នីមួយៗមានតារាងដាច់ពីគ្នា។ Password ចាក់សោទិន្នន័យ ហើយមិនអាចរកវិញបានទេ បើភ្លេច។',
-  forget:'ភ្លេច password',forgetSure:u=>`ចុចម្ដងទៀតដើម្បីលុប account ${u} និងទិន្នន័យរបស់វា`,wait:'សូមរង់ចាំ…',badLogin:'ឈ្មោះអ្នកប្រើ ឬ password មិនត្រឹមត្រូវ',badUser:'សូមដាក់ឈ្មោះអ្នកប្រើ',shortPass:'Password ត្រូវមានយ៉ាងតិច 8 តួ',diffPass:'Password ទាំងពីរមិនដូចគ្នា',changed:'បានប្ដូរ password',keep:'ចាំ login លើឧបករណ៍នេះ'},
+  backup:'ទិន្នន័យបម្រុងទុក',backupWhy:'ទិន្នន័យរបស់អ្នក sync ទៅគ្រប់ឧបករណ៍ដែលបាន login។ ទាញយកឯកសារបម្រុងម្ដងម្កាល ព្រោះបើភ្លេច password មិនអាចរកទិន្នន័យវិញបានទេ។ ឯកសារបម្រុងមិនបានចាក់សោទេ។',out:'ទាញយកឯកសារបម្រុង',in:'បើកឯកសារបម្រុង',restored:'បានបើកទិន្នន័យបម្រុង',badFile:'ឯកសារនេះមិនមែនជាទិន្នន័យបម្រុងរបស់ app នេះទេ',
+  user:'ឈ្មោះអ្នកប្រើ',pass:'Password',newPass:'Password ថ្មី (យ៉ាងតិច 8 តួ)',again:'វាយ password ម្ដងទៀត',login:'ចូល',logout:'ចាកចេញ',cancel:'បោះបង់',change:'ប្ដូរ password',setup:'បង្កើត account',create:'+ បង្កើត account ផ្សេងទៀត',see:'បង្ហាញ password',firstWhy:'ចូលដោយ account របស់អ្នក ឬបង្កើត account ថ្មី បើមិនទាន់មាន។',userTaken:'ឈ្មោះអ្នកប្រើនេះមានរួចហើយ',
+  loginWhy:'ចូលដោយឈ្មោះអ្នកប្រើ និង password ដដែលលើគ្រប់ឧបករណ៍។',setupWhy:'Account នេះប្រើបានលើគ្រប់ឧបករណ៍ ហើយមានតារាងដាច់ដោយឡែក។ Password ចាក់សោទិន្នន័យ ហើយមិនអាចរកវិញបានទេ បើភ្លេច។',
+  forget:'ដក account ចេញពីឧបករណ៍នេះ',forgetSure:u=>`ចុចម្ដងទៀតដើម្បីដក ${u}។ អ្វីដែលមិនទាន់ sync នឹងបាត់`,now:'Password បច្ចុប្បន្ន',badNow:'Password បច្ចុប្បន្នមិនត្រឹមត្រូវ',syncing:'កំពុង sync…',synced:'បានរក្សាទុក និង sync រួច',offline:'បានរក្សាទុកលើឧបករណ៍នេះ។ នឹង sync ពេលមាន internet',noNet:'ភ្ជាប់ internet មិនបាន សូមព្យាយាមម្ដងទៀត',tooMany:'សាក password ច្រើនដងពេក សូមរង់ចាំបន្តិច',taken:'Sync មិនដំណើរការ៖ ឈ្មោះនេះប្រើ password ផ្សេងលើ cloud។ បើអ្នកបានប្ដូរ password សូមចាកចេញ រួចចូលដោយ password ថ្មី។ បើមិនមែនជារបស់អ្នក សូមបង្កើត account ឈ្មោះផ្សេង ហើយប្រើឯកសារបម្រុង',moved:'Password បានប្ដូរលើឧបករណ៍ផ្សេង។ សូមប្រើ password ថ្មី',relogin:'សូមវាយ password ម្ដង ដើម្បីបើក sync',wait:'សូមរង់ចាំ…',badLogin:'ឈ្មោះអ្នកប្រើ ឬ password មិនត្រឹមត្រូវ',badUser:'សូមដាក់ឈ្មោះអ្នកប្រើ',shortPass:'Password ត្រូវមានយ៉ាងតិច 8 តួ',diffPass:'Password ទាំងពីរមិនដូចគ្នា',changed:'បានប្ដូរ password',keep:'ចាំ login លើឧបករណ៍នេះ'},
 en:{title:'Loan repayment schedule',left:'Still owed',info:'Loan details',plan:'Payment schedule',
   principal:'Amount owed ($)',monthly:'Monthly payment ($)',rate:'Interest per month (%)',start:'First payment date',
   no:'No.',due:'Due date',pay:'Payment',bal:'Balance',state:'Status',
@@ -140,10 +141,10 @@ en:{title:'Loan repayment schedule',left:'Still owed',info:'Loan details',plan:'
   local:'Saved in this browser only',loadFail:'Could not load your data. Please reopen this page.',hint:'Press the button in the table once a payment is made',
   badAmount:'Enter an amount greater than 0',badRate:'Interest must be between 0 and 100%',badDate:'Choose the first payment date',badPay:'The monthly payment is too small to clear the loan within 600 months',
   plans:'All schedules',add:'+ New schedule',name:'Schedule name',plan1:n=>`Schedule ${n}`,save:'Save',del:'Delete this schedule',sure:'Press again to delete',owed:m=>`${m} owed`,badName:'Enter a schedule name',
-  backup:'Backup',backupWhy:'Your data is saved in this browser only. Download a backup so you do not lose it, or to move it to another device. Opening a backup replaces schedules it also contains and keeps the rest.',out:'Download backup',in:'Open backup',restored:'Backup opened',badFile:'This file is not a backup from this app',
-  user:'Username',pass:'Password',newPass:'New password (at least 8 characters)',again:'Repeat password',login:'Log in',logout:'Log out',cancel:'Cancel',change:'Change password',setup:'Create account',create:'+ Create another account',see:'Show password',firstWhy:'First time: enter the username and password (at least 8 characters) you want to use. This browser will remember them.',userTaken:'This username already exists',
-  loginWhy:'The data in this browser is locked with a password.',setupWhy:'Each account has its own separate schedules. The password locks your data and cannot be recovered if you forget it.',
-  forget:'Forgot password',forgetSure:u=>`Press again to erase account ${u} and its data`,wait:'Please wait…',badLogin:'Wrong username or password',badUser:'Enter a username',shortPass:'The password must have at least 8 characters',diffPass:'The two passwords do not match',changed:'Password changed',keep:'Keep me logged in on this device'}
+  backup:'Backup',backupWhy:'Your data syncs to every device you log in on. Download a backup now and then, because data cannot be recovered if you forget the password. The backup file is not locked.',out:'Download backup',in:'Open backup',restored:'Backup opened',badFile:'This file is not a backup from this app',
+  user:'Username',pass:'Password',newPass:'New password (at least 8 characters)',again:'Repeat password',login:'Log in',logout:'Log out',cancel:'Cancel',change:'Change password',setup:'Create account',create:'+ Create another account',see:'Show password',firstWhy:'Log in with your account, or create one if you do not have one yet.',userTaken:'This username already exists',
+  loginWhy:'Use the same username and password on every device.',setupWhy:'This account works on every device and has its own schedules. The password locks your data and cannot be recovered if you forget it.',
+  forget:'Remove account from this device',forgetSure:u=>`Press again to remove ${u}. Anything not yet synced is lost`,now:'Current password',badNow:'The current password is wrong',syncing:'Syncing…',synced:'Saved and synced',offline:'Saved on this device. It will sync when the internet is back',noNet:'Could not reach the internet. Please try again.',tooMany:'Too many attempts. Please wait a while.',taken:'Sync is off: this username has a different password in the cloud. If you changed your password, log out and use the new one. If it is not yours, create an account with another name and use the backup file.',moved:'The password was changed on another device. Use the new password.',relogin:'Enter your password once to turn on sync',wait:'Please wait…',badLogin:'Wrong username or password',badUser:'Enter a username',shortPass:'The password must have at least 8 characters',diffPass:'The two passwords do not match',changed:'Password changed',keep:'Keep me logged in on this device'}
 };
 let lang='km',note='loading';
 try{if(localStorage.getItem('loan-lang')==='en')lang='en'}catch(e){}
@@ -232,12 +233,15 @@ const bytes=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 const derive=async(pass,salt)=>crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},
   await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
 const newVault=async(user,pass)=>{const salt=crypto.getRandomValues(new Uint8Array(16));return{user,salt:b64(salt),key:await derive(pass,salt)}};
-const seal=async v=>{
-  const iv=crypto.getRandomValues(new Uint8Array(12));
-  const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},v.key,new TextEncoder().encode(JSON.stringify({loans,paid})));
-  localStorage.setItem(slot(v.user),JSON.stringify({user:v.user,salt:v.salt,iv:b64(iv),data:b64(data)}));
-};
+const lock=async(v,x)=>{const iv=crypto.getRandomValues(new Uint8Array(12));
+  return{salt:v.salt,iv:b64(iv),data:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},v.key,new TextEncoder().encode(JSON.stringify(x))))}};
 const unseal=async(s,key)=>JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(s.iv)},key,bytes(s.data))));
+// Saves run one after another, each with the newest state.
+let line=Promise.resolve();
+const seal=v=>line=line.catch(()=>{}).then(async()=>{
+  const box=await lock(v,{loans,paid,base:v.base||null,rev:v.rev||null,dirty:!!v.dirty});
+  localStorage.setItem(slot(v.user),JSON.stringify({user:v.user,...box,dirty:!!v.dirty}));
+});
 const stored=(k=LOCAL)=>JSON.parse(localStorage.getItem(k)||'null');
 // Each account is saved under its own key.
 const slot=user=>LOCAL+':'+user.toLowerCase();
@@ -252,13 +256,126 @@ const keyStore=(way,fn)=>new Promise((ok,no)=>{
     t.oncomplete=()=>{d.close();ok(a.result)};t.onabort=()=>{d.close();no(t.error)}};
 });
 const forgetKey=()=>keyStore('readwrite',k=>k.delete('login')).catch(()=>{});
-const keepKey=v=>$('keep').checked?keyStore('readwrite',k=>k.put({salt:v.salt,key:v.key},'login')).catch(()=>{}):forgetKey();
+const keepKey=v=>(v.kept=$('keep').checked)?keyStore('readwrite',k=>k.put({salt:v.salt,key:v.key,uid:v.uid,refresh:v.refresh},'login')).catch(()=>{}):forgetKey();
 const keptKey=()=>keyStore('readonly',k=>k.get('login')).catch(()=>null);
+
+// Cloud: Firebase stores one encrypted document per account. This key only names the project; access is set by its rules.
+const API='AIzaSyAfKc0CCOnw4lO2GePypuEBrtElNLefig4',PROJECT='loan-schedule-470ff';
+const DOC=`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/vaults/`;
+const fail=(code)=>Object.assign(new Error(code),{code});
+const request=async(url,opt)=>{
+  let res;try{res=await fetch(url,{...opt,cache:'no-store',signal:AbortSignal.timeout(15000)})}catch(e){throw fail('noNet')}
+  let body={};try{body=await res.json()}catch(e){}
+  return{ok:res.ok,status:res.status,body,error:body.error?.message||'',state:body.error?.status||''};
+};
+const post=(url,x)=>request(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(x)});
+const hex=a=>Array.from(new Uint8Array(a),c=>c.toString(16).padStart(2,'0')).join('');
+// The cloud gets a separate value made from the password, so it can never unlock the data.
+const cloudName=async user=>'u'+hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(user.toLowerCase()))).slice(0,40)+`@${PROJECT}.firebaseapp.com`;
+const cloudPass=async(user,pass)=>hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode('loan-schedule-login:'+user.toLowerCase()),iterations:600000},
+  await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveBits']),256));
+const session=b=>({uid:b.localId||b.user_id,token:b.idToken||b.id_token,refresh:b.refreshToken||b.refresh_token,until:Date.now()+Number(b.expiresIn||b.expires_in)*1000});
+const account=async(what,user,pass)=>{
+  const a=await post(`https://identitytoolkit.googleapis.com/v1/accounts:${what}?key=${API}`,{email:await cloudName(user),password:await cloudPass(user,pass),returnSecureToken:true});
+  if(a.ok)return session(a.body);
+  if(a.error.startsWith('EMAIL_EXISTS'))throw fail('exists');
+  if(a.error.startsWith('TOO_MANY'))throw fail('tooMany');
+  if(/INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(a.error))throw fail('badLogin');
+  throw fail('noNet');
+};
+const token=async v=>{
+  if(v.token&&v.until>Date.now()+60000)return v.token;
+  const a=await request(`https://securetoken.googleapis.com/v1/token?key=${API}`,{method:'POST',body:new URLSearchParams({grant_type:'refresh_token',refresh_token:v.refresh})});
+  if(!a.ok)throw fail(a.status===400||a.status===403?'ended':'noNet');
+  const old=v.refresh;Object.assign(v,session(a.body));
+  if(v.kept&&v.refresh!==old)await keyStore('readwrite',k=>k.put({salt:v.salt,key:v.key,uid:v.uid,refresh:v.refresh},'login')).catch(()=>{});
+  return v.token;
+};
+const pull=async v=>{
+  const a=await request(DOC+v.uid,{headers:{Authorization:'Bearer '+await token(v)}});
+  if(a.status===404)return null;
+  if(!a.ok)throw fail('noNet');
+  const f=a.body.fields,alt=f.alt?.stringValue;
+  return{salt:f.salt.stringValue,iv:f.iv.stringValue,data:f.data.stringValue,alt:alt?JSON.parse(alt):null,rev:a.body.updateTime};
+};
+// Replaces the document only if nobody changed it since rev; returns the new rev.
+const push=async(v,x,rev,alt)=>{
+  const box=await lock(v,x),fields={};
+  for(const k of ['salt','iv','data'])fields[k]={stringValue:box[k]};
+  if(alt)fields.alt={stringValue:JSON.stringify(alt)};
+  const a=await request(DOC+v.uid+'?'+new URLSearchParams(rev?{'currentDocument.updateTime':rev}:{'currentDocument.exists':'false'}),
+    {method:'PATCH',headers:{Authorization:'Bearer '+await token(v),'Content-Type':'application/json'},body:JSON.stringify({fields})});
+  if(a.ok)return a.body.updateTime;
+  throw fail(a.status===409||a.status===404||a.state==='FAILED_PRECONDITION'?'conflict':'noNet');
+};
+
+// Merging works on single facts: one per schedule and one per paid month.
+const facts=o=>{const m={};for(const id in o.loans){m['L '+id]=JSON.stringify(o.loans[id]);for(const n in o.paid[id]||{})m[`P ${id} ${n}`]='1'}return m};
+const same=(a,b)=>{const x=facts(a),y=facts(b),k=Object.keys(x);return k.length===Object.keys(y).length&&k.every(i=>x[i]===y[i])};
+const copy=o=>JSON.parse(JSON.stringify({loans:o.loans,paid:o.paid}));
+const terms=l=>[l.principal,l.monthly,l.rate,l.start].join();
+const merge=(base,mine,theirs)=>{
+  if(!base){
+    // First meeting of two devices: keep both schedules when the same id holds different loans.
+    mine=copy(mine);
+    for(const id of Object.keys(mine.loans)){
+      const l=mine.loans[id],other=theirs.loans[id],marks=mine.paid[id]||{};
+      if(!other||terms(l)===terms(other))continue;
+      delete mine.loans[id];delete mine.paid[id];
+      if(terms(l)===terms(FIRST)&&!Object.keys(marks).length)continue;
+      const to='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+      mine.loans[to]={...l,at:l.at||1};mine.paid[to]=marks;
+    }
+  }
+  const b=base?facts(base):{},m=facts(mine),t=facts(theirs),out={loans:{},paid:{}},pick=k=>m[k]!==b[k]?m[k]:t[k];
+  const keys=[...new Set([...Object.keys(m),...Object.keys(t)])];
+  for(const k of keys)if(k[0]==='L'&&pick(k)){const id=k.slice(2);out.loans[id]=JSON.parse(pick(k));out.paid[id]={}}
+  for(const k of keys)if(k[0]==='P'&&pick(k)){const[,id,n]=k.split(' ');if(out.paid[id])out.paid[id][n]=true}
+  return out;
+};
+
+let syncing=false,again=false;
+const quiet=k=>{if(!mode&&!saving&&['saved','local','syncing','synced','offline','restored','changed'].includes(note))say(k)};
+const syncOnce=async()=>{
+  const v=vault,r=await pull(v);
+  if(r&&r.rev!==v.rev){
+    if(r.salt!==v.salt)throw fail('ended');
+    const theirs=parse(await unseal(r,v.key));
+    const mine={loans,paid},now=r.rev&&merge(v.base,mine,theirs),moved=!same(now,mine);
+    use(now);v.base=copy(theirs);v.rev=r.rev;v.dirty=!same(now,theirs);await seal(v);
+    if(moved)render();
+  }
+  if(!r){v.rev=null;v.dirty=true}
+  if(v.dirty){
+    const snap=copy({loans,paid});
+    v.rev=await push(v,snap,v.rev);v.base=snap;v.dirty=!same(snap,{loans,paid});
+    if(v.dirty)again=true;
+    await seal(v);
+  }
+};
+const sync=async()=>{
+  if(!vault?.refresh||mode)return;
+  if(syncing){again=true;return}
+  syncing=true;
+  try{
+    let tries=0;
+    do{again=false;try{await syncOnce()}catch(e){if(e.code!=='conflict'||++tries>4)throw e;again=true}}while(again);
+    quiet('synced');
+  }catch(e){
+    // The password was changed on another device.
+    if(e.code==='ended'){vault.refresh=null;syncing=false;openGate('login');gateNote='relogin';return drawGate()}
+    quiet('offline');
+  }
+  syncing=false;
+};
+addEventListener('online',sync);addEventListener('focus',sync);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+setInterval(()=>{if(!document.hidden)sync()},30000);
 
 const payPath=(id,n)=>id==='main'?'payments/m'+n:`payments/${id}-m${n}`;
 // ops: [path, value] pairs; a null value deletes the document.
 const write=async ops=>{
-  if(vault)return seal(vault);
+  if(vault){vault.dirty=true;await seal(vault);setTimeout(sync);return}
   if(!db)return localStorage.setItem(LOCAL,JSON.stringify({loans,paid}));
   for(const [path,v] of ops)await(v?db.doc(path).set(v):db.doc(path).delete());
 };
@@ -288,7 +405,7 @@ $('f').addEventListener('submit',e=>{e.preventDefault();apply()});
 $('f').addEventListener('change',apply);
 $('plans').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b||!ready||saving)return;
-  if(b.id!=='add'){pick(b.dataset.id);say(db?'hint':'local');return render()}
+  if(b.id!=='add'){pick(b.dataset.id);if(!vault)say(db?'hint':'local');return render()}
   const now=new Date(),id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const l={name:T.plan1(all().length+1),principal:1000,monthly:100,rate:0,start:iso(new Date(now.getFullYear(),now.getMonth()+1,1)),at:Date.now()};
   if(await commit(()=>{loans[id]=l;pick(id)},[['loan/'+id,l]])){$('name').focus();$('name').select()}
@@ -340,49 +457,91 @@ const drawGate=()=>{
   $('gateTitle').textContent=title;$('gateWhy').textContent=mode==='first'?T.firstWhy:mode==='login'?T.loginWhy:T.setupWhy;
   $('passLabel').textContent=one?T.pass:T.newPass;$('pass').autocomplete=mode==='login'?'current-password':'new-password';
   $('user').readOnly=mode==='change';
+  $('nowWrap').hidden=mode!=='change';
   $('again').hidden=one;$('cancel').hidden=one;$('create').hidden=!one;$('forget').hidden=mode!=='login';
   $('forget').textContent=erase?T.forgetSure($('user').value.trim()):T.forget;$('forget').className=erase?'sure':'';
   $('enter').textContent=title;$('enter').disabled=busy;$('gateMsg').textContent=gateNote?T[gateNote]:'';
 };
-const showPass=on=>{$('see').checked=on;$('pass').type=$('pass2').type=on?'text':'password'};
+const showPass=on=>{$('see').checked=on;$('now').type=$('pass').type=$('pass2').type=on?'text':'password'};
 const openGate=m=>{
-  mode=m;gateNote='';erase=false;$('pass').value=$('pass2').value='';showPass(false);
+  mode=m;gateNote='';erase=false;$('now').value=$('pass').value=$('pass2').value='';showPass(false);
   if(m==='setup')$('user').value='';else if(vault)$('user').value=vault.user;
-  document.body.className='locked';$('gate').hidden=false;$('logout').hidden=true;drawGate();$(m==='setup'?'user':'pass').focus();
+  document.body.className='locked';$('gate').hidden=false;$('logout').hidden=true;drawGate();$(m==='setup'?'user':m==='change'?'now':'pass').focus();
 };
 const enterApp=note=>{
-  mode='';$('pass').value=$('pass2').value='';showPass(false);
+  mode='';$('now').value=$('pass').value=$('pass2').value='';showPass(false);
   try{localStorage.setItem('loan-user',vault.user)}catch(e){}
   // Ask the browser not to clear this data when space runs low.
   navigator.storage?.persist?.().catch(()=>{});
   $('gate').hidden=true;document.body.className='';$('logout').hidden=!vault;ready=true;render();say(note);scrollTo(0,0);
 };
+const logIn=async(user,pass)=>{
+  const s=stored(slot(user));let mine=null,key=null,auth=null,why='';
+  if(s?.data)try{key=await derive(pass,bytes(s.salt));mine=await unseal(s,key)}catch(e){key=null}
+  try{
+    try{auth=await account('signInWithPassword',user,pass)}
+    // An account made before sync existed is added to the cloud now.
+    catch(e){if(e.code!=='badLogin'||!mine)throw e;auth=await account('signUp',user,pass)}
+  }catch(e){why=e.code||'noNet'}
+  if(!auth){
+    if(!mine)return why;
+    if(why==='exists'&&mine.rev)return 'moved';
+    use(parse(mine));vault={user:s.user,salt:s.salt,key,base:mine.base?parse(mine.base):null,rev:mine.rev,dirty:mine.dirty};
+    await keepKey(vault);enterApp(why==='exists'?'taken':'offline');return;
+  }
+  let r;try{r=await pull(auth)}catch(e){return 'noNet'}
+  if(r){
+    let box=r,k,theirs;
+    try{k=key&&r.salt===s.salt?key:await derive(pass,bytes(r.salt));theirs=parse(await unseal(r,k))}
+    catch(e){
+      // A password change that stopped halfway left the old copy here.
+      if(!r.alt)return 'badLogin';
+      box=r.alt;k=await derive(pass,bytes(box.salt));theirs=parse(await unseal(box,k));
+    }
+    if(s?.data&&!mine){
+      const kept=await keptKey();
+      if(kept?.salt===s.salt)try{mine=await unseal(s,kept.key)}catch(e){}
+      if(!mine&&s.dirty)localStorage.setItem('loan-unsynced:'+user.toLowerCase(),JSON.stringify(s));
+    }
+    const now=mine?merge(mine.base?parse(mine.base):null,parse(mine),theirs):theirs;
+    vault={user:s?.user||user,...auth,salt:box.salt,key:k,base:copy(theirs),rev:r.rev,dirty:box!==r||!same(now,theirs)};use(now);
+  }else{
+    const v=mine?{user:s.user,salt:s.salt,key}:await newVault(user,pass);
+    use(mine?parse(mine):{loans:{},paid:{}});vault={...v,...auth,base:null,rev:null,dirty:true};
+  }
+  await seal(vault);await keepKey(vault);enterApp('syncing');sync();
+};
+const signUp=async(user,pass)=>{
+  if(stored(slot(user)))return 'userTaken';
+  let auth;try{auth=await account('signUp',user,pass)}catch(e){return e.code==='exists'?'userTaken':e.code||'noNet'}
+  // Schedules saved before logins existed go to the first account.
+  load();vault={...await newVault(user,pass),...auth,base:null,rev:null,dirty:true};
+  await seal(vault);localStorage.removeItem(LOCAL);await keepKey(vault);enterApp('syncing');sync();
+};
+const changePass=async(user,old,pass)=>{
+  const s=stored(slot(user));if(s?.salt!==vault.salt)return location.reload();
+  try{await unseal(s,await derive(old,bytes(s.salt)))}catch(e){return 'badNow'}
+  const next=await newVault(user,pass);
+  while(syncing)await new Promise(f=>setTimeout(f,100));
+  if(vault.refresh){
+    try{
+      Object.assign(vault,await account('signInWithPassword',user,old));
+      do{again=false;await syncOnce()}while(again);
+      const x=copy({loans,paid}),rev=await push({...vault,...next},x,vault.rev,await lock(vault,x));
+      const a=await post(`https://identitytoolkit.googleapis.com/v1/accounts:update?key=${API}`,{idToken:vault.token,password:await cloudPass(user,pass),returnSecureToken:true}).catch(()=>({}));
+      if(!a.ok){try{vault.rev=await push(vault,x,rev)}catch(e){}return 'noNet'}
+      Object.assign(vault,session({localId:vault.uid,...a.body}),{rev,base:x,dirty:true});
+    }catch(e){return e.code==='tooMany'?'tooMany':'noNet'}
+  }
+  Object.assign(vault,next);await seal(vault);await keepKey(vault);enterApp('changed');sync();
+};
 const tryGate=async()=>{
   const user=$('user').value.trim(),pass=$('pass').value;
   if(!user)return 'badUser';
-  if(mode==='first'&&accounts().length)mode='login';
-  const s=stored(slot(user));
-  if(mode==='login'){
-    if(!s?.data)return 'badLogin';
-    try{
-      const key=await derive(pass,bytes(s.salt)),o=parse(await unseal(s,key));
-      use(o);vault={user:s.user,salt:s.salt,key};await keepKey(vault);
-    }catch(e){return 'badLogin'}
-    return enterApp('local');
-  }
+  if(mode==='first'||mode==='login')return pass?logIn(user,pass):'badLogin';
   if(pass.length<8)return 'shortPass';
-  if(mode!=='first'&&pass!==$('pass2').value)return 'diffPass';
-  if(mode==='change'){if(s?.salt!==vault.salt)return location.reload()}
-  else if(s)return 'userTaken';
-  const change=mode==='change';
-  try{
-    // Schedules saved before logins existed go to the first account.
-    if(!change)load();
-    const v=await newVault(user,pass);await seal(v);vault=v;
-    if(!change)localStorage.removeItem(LOCAL);
-    await keepKey(v);
-  }catch(e){return 'saveFail'}
-  enterApp(change?'changed':'local');
+  if(pass!==$('pass2').value)return 'diffPass';
+  return mode==='change'?changePass(user,$('now').value,pass):signUp(user,pass);
 };
 $('see').addEventListener('change',()=>showPass($('see').checked));
 $('user').addEventListener('input',()=>{if(erase){erase=false;drawGate()}});
@@ -390,10 +549,10 @@ $('create').addEventListener('click',()=>{if(!busy)openGate('setup')});
 $('g').addEventListener('submit',async e=>{
   e.preventDefault();if(busy)return;
   busy=true;erase=false;gateNote='wait';drawGate();
-  const bad=await tryGate();busy=false;gateNote=bad||'';drawGate();
+  let bad;try{bad=await tryGate()}catch(e){bad='saveFail'}busy=false;gateNote=bad||'';drawGate();
 });
 const lastUser=()=>localStorage.getItem('loan-user')||accounts()[0]?.user||'admin';
-$('cancel').addEventListener('click',()=>{if(busy)return;if(mode==='change')return enterApp('local');$('user').value=lastUser();openGate(accounts().length?'login':'first')});
+$('cancel').addEventListener('click',()=>{if(busy)return;if(mode==='change'){enterApp(vault.refresh?'syncing':'offline');return sync()}$('user').value=lastUser();openGate(accounts().length?'login':'first')});
 $('change').addEventListener('click',()=>{if(!saving)openGate('change')});
 $('logout').addEventListener('click',async()=>{if(saving)return;await forgetKey();location.reload()});
 $('forget').addEventListener('click',async()=>{
@@ -424,7 +583,7 @@ const boot=async()=>{
       if(!vault||(e.key!==slot(vault.user)&&e.key!==null))return;
       let n=null;try{n=stored(slot(vault.user))}catch(x){}
       if(n?.salt!==vault.salt)return location.reload();
-      if(!saving)try{use(parse(await unseal(n,vault.key)));render()}catch(x){}
+      if(!saving&&!syncing)try{const o=await unseal(n,vault.key);use(parse(o));vault.base=o.base?parse(o.base):null;vault.rev=o.rev;vault.dirty=o.dirty;render()}catch(x){}
     });
     $('backup').hidden=false;
     let list=[];
@@ -440,8 +599,14 @@ const boot=async()=>{
       list=accounts();$('user').value=lastUser();
     }catch(e){}
     const k=list.length&&await keptKey(),mine=k&&list.find(a=>a.salt===k.salt);
-    if(mine)try{use(parse(await unseal(mine,k.key)));vault={user:mine.user,salt:mine.salt,key:k.key};return enterApp('local')}catch(e){}
-    return openGate(list.length?'login':'first');
+    if(mine&&k.refresh)try{
+      const o=await unseal(mine,k.key);use(parse(o));
+      vault={user:mine.user,salt:mine.salt,key:k.key,uid:k.uid,refresh:k.refresh,kept:true,base:o.base?parse(o.base):null,rev:o.rev,dirty:o.dirty};
+      enterApp('syncing');return sync();
+    }catch(e){}
+    openGate(list.length?'login':'first');
+    if(mine){gateNote='relogin';drawGate()}
+    return;
   }
   document.body.className='';
   if(!db){
