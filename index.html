@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>តារាងសងប្រាក់</title>
-<meta name="claude:search" content="Loan repayment schedule and tracker in Khmer and English, with a language switch. Lists every monthly payment with its due date and remaining balance; tap a month to mark it paid. Several named schedules can be created, saved and deleted. The amount, monthly payment, interest and first date can be changed. Green band with a large remaining balance above a table. Also: debt tracker, installment plan, loan calculator.">
+<meta name="claude:search" content="Loan repayment schedule and tracker in Khmer and English, with a language switch. Lists every monthly payment with its due date and remaining balance; tap a month to mark it paid. On a personal site it opens with a username and password. Several named schedules can be created, saved and deleted. The amount, monthly payment, interest and first date can be changed. Green band with a large remaining balance above a table. Also: debt tracker, installment plan, loan calculator.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600&display=swap">
 <style>
@@ -52,20 +52,36 @@ button[aria-pressed=true]{background:var(--green);border-color:var(--green);colo
 .wide{grid-column:1/-1}
 #backup{margin-top:32px;padding-top:20px;border-top:1px solid var(--rule)}
 #backup p{max-width:65ch;margin:0 0 12px}
-[hidden]{display:none!important}
+[hidden],.locked header>:not(.top),.locked main{display:none!important}
+#gate{padding:clamp(24px,4vw,48px) max(16px,calc(50vw - 200px))}
+#gate form{grid-template-columns:minmax(0,1fr)}
+#gate p{margin:0 0 16px}
+#gateMsg{color:var(--late);min-height:26px}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
 button:disabled{opacity:.5;cursor:default}
 @media(max-width:600px){table{font-size:14px}th,td{padding:7px 3px}th{font-size:13px}button{width:72px}form{grid-template-columns:1fr 1fr}}
 </style>
 </head>
-<body>
+<body class="locked">
 <header>
 <div class="top"><h1 data-t="title">តារាងសងប្រាក់</h1>
-<div class="lang" id="lang"><button type="button" data-l="km" lang="km" aria-pressed="true">ខ្មែរ</button><button type="button" data-l="en" lang="en" aria-pressed="false">English</button></div></div>
+<div class="tools"><div class="lang" id="lang"><button type="button" data-l="km" lang="km" aria-pressed="true">ខ្មែរ</button><button type="button" data-l="en" lang="en" aria-pressed="false">English</button></div><div class="lang"><button type="button" id="logout" data-t="logout" hidden>ចាកចេញ</button></div></div></div>
 <p><span id="who"></span> · <span data-t="left">ប្រាក់នៅជំពាក់</span></p>
 <div id="left"></div>
 <div id="bar" aria-hidden="true"></div>
 <div class="facts"><span id="done"></span><span id="paid"></span><span id="end"></span></div>
 </header>
+<section id="gate" hidden>
+<h2 id="gateTitle"></h2>
+<p id="gateWhy"></p>
+<form id="g">
+<label for="user"><span data-t="user"></span><input id="user" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="60" value="admin"></label>
+<label for="pass"><span id="passLabel"></span><input id="pass" type="password"></label>
+<label for="pass2" id="again"><span data-t="again"></span><input id="pass2" type="password" autocomplete="new-password"></label>
+<div class="acts"><button class="save" type="submit" id="enter"></button><button type="button" id="cancel" data-t="cancel"></button><button type="button" id="forget"></button></div>
+</form>
+<p id="gateMsg" role="status"></p>
+</section>
 <main>
 <h2 data-t="plans">តារាងទាំងអស់</h2>
 <div class="plans" id="plans"></div>
@@ -88,6 +104,7 @@ button:disabled{opacity:.5;cursor:default}
 <h2 data-t="backup">ទិន្នន័យបម្រុងទុក</h2>
 <p data-t="backupWhy"></p>
 <div class="acts"><button type="button" id="out" data-t="out">ទាញយកឯកសារបម្រុង</button><button type="button" id="in" data-t="in">បើកឯកសារបម្រុង</button></div>
+<div class="acts" style="margin-top:8px"><button type="button" id="change" data-t="change"></button></div>
 <input id="file" type="file" accept=".json,application/json" hidden>
 </section>
 </main>
@@ -105,7 +122,10 @@ km:{title:'តារាងសងប្រាក់',left:'ប្រាក់ន�
   local:'ទិន្នន័យរក្សាទុកតែក្នុង browser នេះប៉ុណ្ណោះ',loadFail:'បើកទិន្នន័យមិនបាន សូមបើកទំព័រនេះម្ដងទៀត',hint:'ចុចប៊ូតុងក្នុងតារាង ពេលបង់ប្រាក់រួច',
   badAmount:'សូមបញ្ចូលចំនួនប្រាក់ធំជាង 0',badRate:'ការប្រាក់ត្រូវនៅចន្លោះ 0 ដល់ 100%',badDate:'សូមជ្រើសរើសថ្ងៃបង់ដំបូង',badPay:'ប្រាក់បង់ប្រចាំខែតិចពេក មិនអាចសងអស់ក្នុង 600 ខែ',
   plans:'តារាងទាំងអស់',add:'+ បង្កើតតារាងថ្មី',name:'ឈ្មោះតារាង',plan1:n=>`តារាង ${n}`,save:'រក្សាទុក',del:'លុបតារាងនេះ',sure:'ចុចម្ដងទៀតដើម្បីលុប',owed:m=>`នៅជំពាក់ ${m}`,badName:'សូមដាក់ឈ្មោះតារាង',
-  backup:'ទិន្នន័យបម្រុងទុក',backupWhy:'ទិន្នន័យរក្សាទុកតែក្នុង browser នេះ។ ទាញយកឯកសារបម្រុង ដើម្បីកុំឲ្យបាត់ ឬយកទៅប្រើលើឧបករណ៍ផ្សេង។ ការបើកឯកសារបម្រុង នឹងជំនួសតារាងដដែល ហើយរក្សាតារាងផ្សេងទៀត។',out:'ទាញយកឯកសារបម្រុង',in:'បើកឯកសារបម្រុង',restored:'បានបើកទិន្នន័យបម្រុង',badFile:'ឯកសារនេះមិនមែនជាទិន្នន័យបម្រុងរបស់ app នេះទេ'},
+  backup:'ទិន្នន័យបម្រុងទុក',backupWhy:'ទិន្នន័យរក្សាទុកតែក្នុង browser នេះ។ ទាញយកឯកសារបម្រុង ដើម្បីកុំឲ្យបាត់ ឬយកទៅប្រើលើឧបករណ៍ផ្សេង។ ការបើកឯកសារបម្រុង នឹងជំនួសតារាងដដែល ហើយរក្សាតារាងផ្សេងទៀត។',out:'ទាញយកឯកសារបម្រុង',in:'បើកឯកសារបម្រុង',restored:'បានបើកទិន្នន័យបម្រុង',badFile:'ឯកសារនេះមិនមែនជាទិន្នន័យបម្រុងរបស់ app នេះទេ',
+  user:'ឈ្មោះអ្នកប្រើ',pass:'Password',newPass:'Password ថ្មី (យ៉ាងតិច 8 តួ)',again:'វាយ password ម្ដងទៀត',login:'ចូល',logout:'ចាកចេញ',cancel:'បោះបង់',change:'ប្ដូរ password',setup:'បង្កើត login',
+  loginWhy:'ទិន្នន័យក្នុង browser នេះត្រូវបានចាក់សោដោយ password។',setupWhy:'បង្កើត login សម្រាប់ browser នេះ។ Password ចាក់សោទិន្នន័យ ហើយមិនអាចរកវិញបានទេ បើភ្លេច។',
+  forget:'ភ្លេច password',forgetSure:'ចុចម្ដងទៀតដើម្បីលុបទិន្នន័យទាំងអស់',wait:'សូមរង់ចាំ…',badLogin:'ឈ្មោះអ្នកប្រើ ឬ password មិនត្រឹមត្រូវ',badUser:'សូមដាក់ឈ្មោះអ្នកប្រើ',shortPass:'Password ត្រូវមានយ៉ាងតិច 8 តួ',diffPass:'Password ទាំងពីរមិនដូចគ្នា',changed:'បានប្ដូរ password'},
 en:{title:'Loan repayment schedule',left:'Still owed',info:'Loan details',plan:'Payment schedule',
   principal:'Amount owed ($)',monthly:'Monthly payment ($)',rate:'Interest per month (%)',start:'First payment date',
   no:'No.',due:'Due date',pay:'Payment',bal:'Balance',state:'Status',
@@ -116,7 +136,10 @@ en:{title:'Loan repayment schedule',left:'Still owed',info:'Loan details',plan:'
   local:'Saved in this browser only',loadFail:'Could not load your data. Please reopen this page.',hint:'Press the button in the table once a payment is made',
   badAmount:'Enter an amount greater than 0',badRate:'Interest must be between 0 and 100%',badDate:'Choose the first payment date',badPay:'The monthly payment is too small to clear the loan within 600 months',
   plans:'All schedules',add:'+ New schedule',name:'Schedule name',plan1:n=>`Schedule ${n}`,save:'Save',del:'Delete this schedule',sure:'Press again to delete',owed:m=>`${m} owed`,badName:'Enter a schedule name',
-  backup:'Backup',backupWhy:'Your data is saved in this browser only. Download a backup so you do not lose it, or to move it to another device. Opening a backup replaces schedules it also contains and keeps the rest.',out:'Download backup',in:'Open backup',restored:'Backup opened',badFile:'This file is not a backup from this app'}
+  backup:'Backup',backupWhy:'Your data is saved in this browser only. Download a backup so you do not lose it, or to move it to another device. Opening a backup replaces schedules it also contains and keeps the rest.',out:'Download backup',in:'Open backup',restored:'Backup opened',badFile:'This file is not a backup from this app',
+  user:'Username',pass:'Password',newPass:'New password (at least 8 characters)',again:'Repeat password',login:'Log in',logout:'Log out',cancel:'Cancel',change:'Change password',setup:'Create login',
+  loginWhy:'The data in this browser is locked with a password.',setupWhy:'Create a login for this browser. The password locks your data and cannot be recovered if you forget it.',
+  forget:'Forgot password',forgetSure:'Press again to erase all data',wait:'Please wait…',badLogin:'Wrong username or password',badUser:'Enter a username',shortPass:'The password must have at least 8 characters',diffPass:'The two passwords do not match',changed:'Password changed'}
 };
 let lang='km',note='loading';
 try{if(localStorage.getItem('loan-lang')==='en')lang='en'}catch(e){}
@@ -198,9 +221,25 @@ const render=()=>{
 };
 
 const LOCAL='loan-schedule';
+// Login: the password is never stored. It derives an AES key that encrypts the saved data.
+let vault=null; // {key, salt, user} while unlocked
+const b64=a=>btoa(Array.from(new Uint8Array(a),c=>String.fromCharCode(c)).join(''));
+const bytes=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const derive=async(pass,salt)=>crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},
+  await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+const newVault=async(user,pass)=>{const salt=crypto.getRandomValues(new Uint8Array(16));return{user,salt:b64(salt),key:await derive(pass,salt)}};
+const seal=async v=>{
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},v.key,new TextEncoder().encode(JSON.stringify({loans,paid})));
+  localStorage.setItem(LOCAL,JSON.stringify({user:v.user,salt:v.salt,iv:b64(iv),data:b64(data)}));
+};
+const unseal=async(s,key)=>JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(s.iv)},key,bytes(s.data))));
+const stored=()=>JSON.parse(localStorage.getItem(LOCAL)||'null');
+
 const payPath=(id,n)=>id==='main'?'payments/m'+n:`payments/${id}-m${n}`;
 // ops: [path, value] pairs; a null value deletes the document.
 const write=async ops=>{
+  if(vault)return seal(vault);
   if(!db)return localStorage.setItem(LOCAL,JSON.stringify({loans,paid}));
   for(const [path,v] of ops)await(v?db.doc(path).set(v):db.doc(path).delete());
 };
@@ -259,7 +298,8 @@ const parse=s=>{
   }
   return out;
 };
-const load=()=>{const o=parse(JSON.parse(localStorage.getItem(LOCAL)||'null'));loans=o.loans;paid=o.paid};
+const use=o=>{loans=o.loans;paid=o.paid};
+const load=()=>use(parse(stored()));
 $('out').addEventListener('click',()=>{
   const data=Object.keys(loans).length?{loans,paid}:{loans:{main:FIRST},paid};
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));
@@ -273,11 +313,61 @@ $('file').addEventListener('change',async()=>{
   commit(()=>{Object.assign(loans,o.loans);Object.assign(paid,o.paid)},[],'restored');
 });
 
+// Gate modes: setup (no login yet), login, change (new password while logged in).
+let mode='',gateNote='',erase=false,busy=false;
+const drawGate=()=>{
+  if(!mode)return;
+  const login=mode==='login';
+  $('gateTitle').textContent=T[mode];$('gateWhy').textContent=login?T.loginWhy:T.setupWhy;
+  $('passLabel').textContent=login?T.pass:T.newPass;$('pass').autocomplete=login?'current-password':'new-password';
+  $('again').hidden=login;$('cancel').hidden=mode!=='change';$('forget').hidden=!login;
+  $('forget').textContent=erase?T.forgetSure:T.forget;$('forget').className=erase?'sure':'';
+  $('enter').textContent=T[mode];$('enter').disabled=busy;$('gateMsg').textContent=gateNote?T[gateNote]:'';
+};
+const openGate=m=>{mode=m;gateNote='';erase=false;$('pass').value=$('pass2').value='';if(vault)$('user').value=vault.user;document.body.className='locked';$('gate').hidden=false;$('logout').hidden=true;drawGate();$('pass').focus()};
+const enterApp=note=>{mode='';$('pass').value=$('pass2').value='';$('gate').hidden=true;document.body.className='';$('logout').hidden=!vault;ready=true;render();say(note);scrollTo(0,0)};
+const tryGate=async()=>{
+  const user=$('user').value.trim(),pass=$('pass').value,s=stored();
+  if(mode==='login'){
+    if(!s?.data)return location.reload();
+    try{
+      const key=await derive(pass,bytes(s.salt)),o=parse(await unseal(s,key));
+      if(user.toLowerCase()!==s.user.toLowerCase())return 'badLogin';
+      use(o);vault={user:s.user,salt:s.salt,key};
+    }catch(e){return 'badLogin'}
+    return enterApp('local');
+  }
+  if(!user)return 'badUser';
+  if(pass.length<8)return 'shortPass';
+  if(pass!==$('pass2').value)return 'diffPass';
+  // Another tab may have created or changed the login meanwhile.
+  if(mode==='setup'?s?.data:s?.salt!==vault.salt)return location.reload();
+  const was=mode;
+  try{
+    if(was==='setup')load();
+    const v=await newVault(user,pass);await seal(v);vault=v;
+  }catch(e){return 'saveFail'}
+  enterApp(was==='setup'?'local':'changed');
+};
+$('g').addEventListener('submit',async e=>{
+  e.preventDefault();if(busy)return;
+  busy=true;erase=false;gateNote='wait';drawGate();
+  const bad=await tryGate();busy=false;gateNote=bad||'';drawGate();
+});
+$('cancel').addEventListener('click',()=>{if(!busy)enterApp('local')});
+$('change').addEventListener('click',()=>{if(!saving)openGate('change')});
+$('logout').addEventListener('click',()=>{if(!saving)location.reload()});
+$('forget').addEventListener('click',()=>{
+  if(busy)return;
+  if(!erase){erase=true;return drawGate()}
+  localStorage.removeItem(LOCAL);location.reload();
+});
+
 const setLang=l=>{
   lang=l;T=TEXT[l];document.documentElement.lang=l;
   document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=T[e.dataset.t]});
   document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
-  $('msg').textContent=T[note];render();
+  $('msg').textContent=T[note];render();drawGate();
 };
 $('lang').addEventListener('click',e=>{
   const l=e.target.closest('button')?.dataset.l;if(!l)return;
@@ -288,10 +378,21 @@ $('lang').addEventListener('click',e=>{
 const boot=async()=>{
   setLang(lang);
   try{db=window.claude?.use?await window.claude.use('db'):null}catch(e){db=null}
+  if(!db&&!window.claude){
+    addEventListener('storage',async e=>{
+      if(e.key!==LOCAL&&e.key!==null)return;
+      let n=null;try{n=stored()}catch(x){}
+      if(!vault||n?.salt!==vault.salt)return location.reload();
+      if(!saving)try{use(parse(await unseal(n,vault.key)));render()}catch(x){}
+    });
+    $('backup').hidden=false;
+    let s=null;try{s=stored()}catch(e){}
+    if(s?.data)$('user').value=s.user;
+    return openGate(s?.data?'login':'setup');
+  }
+  document.body.className='';
   if(!db){
     try{load()}catch(e){}
-    addEventListener('storage',e=>{if(e.key===LOCAL&&!saving){try{load();render()}catch(e){}}});
-    $('backup').hidden=!!window.claude;
     ready=true;render();say('local');return;
   }
   const got={};
