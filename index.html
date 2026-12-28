@@ -57,6 +57,8 @@ button[aria-pressed=true]{background:var(--green);border-color:var(--green);colo
 #gate form{grid-template-columns:minmax(0,1fr)}
 #gate p{margin:0 0 16px}
 #gateMsg{color:var(--late);min-height:26px}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;cursor:pointer}
+.check input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--green)}
 .tools{display:flex;flex-wrap:wrap;gap:8px}
 button:disabled{opacity:.5;cursor:default}
 @media(max-width:600px){table{font-size:14px}th,td{padding:7px 3px}th{font-size:13px}button{width:72px}form{grid-template-columns:1fr 1fr}}
@@ -78,6 +80,7 @@ button:disabled{opacity:.5;cursor:default}
 <label for="user"><span data-t="user"></span><input id="user" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="60" value="admin"></label>
 <label for="pass"><span id="passLabel"></span><input id="pass" type="password"></label>
 <label for="pass2" id="again"><span data-t="again"></span><input id="pass2" type="password" autocomplete="new-password"></label>
+<label for="keep" class="check"><input id="keep" type="checkbox" checked><span data-t="keep"></span></label>
 <div class="acts"><button class="save" type="submit" id="enter"></button><button type="button" id="cancel" data-t="cancel"></button><button type="button" id="forget"></button></div>
 </form>
 <p id="gateMsg" role="status"></p>
@@ -125,7 +128,7 @@ km:{title:'តារាងសងប្រាក់',left:'ប្រាក់ន�
   backup:'ទិន្នន័យបម្រុងទុក',backupWhy:'ទិន្នន័យរក្សាទុកតែក្នុង browser នេះ។ ទាញយកឯកសារបម្រុង ដើម្បីកុំឲ្យបាត់ ឬយកទៅប្រើលើឧបករណ៍ផ្សេង។ ការបើកឯកសារបម្រុង នឹងជំនួសតារាងដដែល ហើយរក្សាតារាងផ្សេងទៀត។',out:'ទាញយកឯកសារបម្រុង',in:'បើកឯកសារបម្រុង',restored:'បានបើកទិន្នន័យបម្រុង',badFile:'ឯកសារនេះមិនមែនជាទិន្នន័យបម្រុងរបស់ app នេះទេ',
   user:'ឈ្មោះអ្នកប្រើ',pass:'Password',newPass:'Password ថ្មី (យ៉ាងតិច 8 តួ)',again:'វាយ password ម្ដងទៀត',login:'ចូល',logout:'ចាកចេញ',cancel:'បោះបង់',change:'ប្ដូរ password',setup:'បង្កើត login',
   loginWhy:'ទិន្នន័យក្នុង browser នេះត្រូវបានចាក់សោដោយ password។',setupWhy:'បង្កើត login សម្រាប់ browser នេះ។ Password ចាក់សោទិន្នន័យ ហើយមិនអាចរកវិញបានទេ បើភ្លេច។',
-  forget:'ភ្លេច password',forgetSure:'ចុចម្ដងទៀតដើម្បីលុបទិន្នន័យទាំងអស់',wait:'សូមរង់ចាំ…',badLogin:'ឈ្មោះអ្នកប្រើ ឬ password មិនត្រឹមត្រូវ',badUser:'សូមដាក់ឈ្មោះអ្នកប្រើ',shortPass:'Password ត្រូវមានយ៉ាងតិច 8 តួ',diffPass:'Password ទាំងពីរមិនដូចគ្នា',changed:'បានប្ដូរ password'},
+  forget:'ភ្លេច password',forgetSure:'ចុចម្ដងទៀតដើម្បីលុបទិន្នន័យទាំងអស់',wait:'សូមរង់ចាំ…',badLogin:'ឈ្មោះអ្នកប្រើ ឬ password មិនត្រឹមត្រូវ',badUser:'សូមដាក់ឈ្មោះអ្នកប្រើ',shortPass:'Password ត្រូវមានយ៉ាងតិច 8 តួ',diffPass:'Password ទាំងពីរមិនដូចគ្នា',changed:'បានប្ដូរ password',keep:'ចាំ login លើឧបករណ៍នេះ'},
 en:{title:'Loan repayment schedule',left:'Still owed',info:'Loan details',plan:'Payment schedule',
   principal:'Amount owed ($)',monthly:'Monthly payment ($)',rate:'Interest per month (%)',start:'First payment date',
   no:'No.',due:'Due date',pay:'Payment',bal:'Balance',state:'Status',
@@ -139,7 +142,7 @@ en:{title:'Loan repayment schedule',left:'Still owed',info:'Loan details',plan:'
   backup:'Backup',backupWhy:'Your data is saved in this browser only. Download a backup so you do not lose it, or to move it to another device. Opening a backup replaces schedules it also contains and keeps the rest.',out:'Download backup',in:'Open backup',restored:'Backup opened',badFile:'This file is not a backup from this app',
   user:'Username',pass:'Password',newPass:'New password (at least 8 characters)',again:'Repeat password',login:'Log in',logout:'Log out',cancel:'Cancel',change:'Change password',setup:'Create login',
   loginWhy:'The data in this browser is locked with a password.',setupWhy:'Create a login for this browser. The password locks your data and cannot be recovered if you forget it.',
-  forget:'Forgot password',forgetSure:'Press again to erase all data',wait:'Please wait…',badLogin:'Wrong username or password',badUser:'Enter a username',shortPass:'The password must have at least 8 characters',diffPass:'The two passwords do not match',changed:'Password changed'}
+  forget:'Forgot password',forgetSure:'Press again to erase all data',wait:'Please wait…',badLogin:'Wrong username or password',badUser:'Enter a username',shortPass:'The password must have at least 8 characters',diffPass:'The two passwords do not match',changed:'Password changed',keep:'Keep me logged in on this device'}
 };
 let lang='km',note='loading';
 try{if(localStorage.getItem('loan-lang')==='en')lang='en'}catch(e){}
@@ -235,6 +238,18 @@ const seal=async v=>{
 };
 const unseal=async(s,key)=>JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(s.iv)},key,bytes(s.data))));
 const stored=()=>JSON.parse(localStorage.getItem(LOCAL)||'null');
+
+// "Keep me logged in" stores the unlocked key, which scripts cannot export, never the password.
+const keyStore=(way,fn)=>new Promise((ok,no)=>{
+  const q=indexedDB.open('loan-login',1);
+  q.onupgradeneeded=()=>q.result.createObjectStore('keys');
+  q.onerror=()=>no(q.error);
+  q.onsuccess=()=>{const d=q.result,t=d.transaction('keys',way),a=fn(t.objectStore('keys'));
+    t.oncomplete=()=>{d.close();ok(a.result)};t.onabort=()=>{d.close();no(t.error)}};
+});
+const forgetKey=()=>keyStore('readwrite',k=>k.delete('login')).catch(()=>{});
+const keepKey=v=>$('keep').checked?keyStore('readwrite',k=>k.put({salt:v.salt,key:v.key},'login')).catch(()=>{}):forgetKey();
+const keptKey=()=>keyStore('readonly',k=>k.get('login')).catch(()=>null);
 
 const payPath=(id,n)=>id==='main'?'payments/m'+n:`payments/${id}-m${n}`;
 // ops: [path, value] pairs; a null value deletes the document.
@@ -333,7 +348,7 @@ const tryGate=async()=>{
     try{
       const key=await derive(pass,bytes(s.salt)),o=parse(await unseal(s,key));
       if(user.toLowerCase()!==s.user.toLowerCase())return 'badLogin';
-      use(o);vault={user:s.user,salt:s.salt,key};
+      use(o);vault={user:s.user,salt:s.salt,key};await keepKey(vault);
     }catch(e){return 'badLogin'}
     return enterApp('local');
   }
@@ -345,7 +360,7 @@ const tryGate=async()=>{
   const was=mode;
   try{
     if(was==='setup')load();
-    const v=await newVault(user,pass);await seal(v);vault=v;
+    const v=await newVault(user,pass);await seal(v);vault=v;await keepKey(v);
   }catch(e){return 'saveFail'}
   enterApp(was==='setup'?'local':'changed');
 };
@@ -356,11 +371,11 @@ $('g').addEventListener('submit',async e=>{
 });
 $('cancel').addEventListener('click',()=>{if(!busy)enterApp('local')});
 $('change').addEventListener('click',()=>{if(!saving)openGate('change')});
-$('logout').addEventListener('click',()=>{if(!saving)location.reload()});
-$('forget').addEventListener('click',()=>{
+$('logout').addEventListener('click',async()=>{if(saving)return;await forgetKey();location.reload()});
+$('forget').addEventListener('click',async()=>{
   if(busy)return;
   if(!erase){erase=true;return drawGate()}
-  localStorage.removeItem(LOCAL);location.reload();
+  await forgetKey();localStorage.removeItem(LOCAL);location.reload();
 });
 
 const setLang=l=>{
@@ -387,7 +402,11 @@ const boot=async()=>{
     });
     $('backup').hidden=false;
     let s=null;try{s=stored()}catch(e){}
-    if(s?.data)$('user').value=s.user;
+    if(s?.data){
+      $('user').value=s.user;
+      const k=await keptKey();
+      if(k?.salt===s.salt)try{use(parse(await unseal(s,k.key)));vault={user:s.user,salt:s.salt,key:k.key};return enterApp('local')}catch(e){}
+    }
     return openGate(s?.data?'login':'setup');
   }
   document.body.className='';
