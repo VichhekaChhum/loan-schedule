@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>តារាងសងប្រាក់</title>
-<meta name="claude:search" content="Loan repayment schedule and tracker in Khmer and English, with a language switch. Lists every monthly payment with its due date and remaining balance; tap a month to mark it paid. On a personal site it opens with a username and password and syncs between devices. Several named schedules can be created, saved, deleted, printed and exported to Word or PDF. The amount, monthly payment, interest and first date can be changed. Green band with a large remaining balance above a table. Also: debt tracker, installment plan, loan calculator.">
+<meta name="claude:search" content="Loan repayment schedule and tracker in Khmer and English, with a language switch. Lists every monthly payment with its due date and remaining balance; choose Paid or Not paid for each month, and an unpaid month adds one month at the end while the payment stays the same. On a personal site it opens with a username and password and syncs between devices. Several named schedules can be created, saved, deleted, printed and exported to Word or PDF. The amount, monthly payment, interest and first date can be changed. Green band with a large remaining balance above a table. Also: debt tracker, installment plan, loan calculator.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600&display=swap">
 <style>
@@ -39,8 +39,12 @@ th{font-size:14px;font-weight:500;color:var(--mute)}
 th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
 small{display:block;font-size:13px;color:var(--mute)}
 tr.next{background:var(--mist)}
-tr.late small,#rows button.miss{color:var(--late)}
-#rows button.miss{font-weight:700;font-size:1.15em;line-height:1}
+tr.late small,.pick.miss{color:var(--late)}
+.pick{font:inherit;font-size:14px;height:44px;width:116px;max-width:100%;padding:0 4px;border:1px solid var(--mute);border-radius:4px;background:var(--bg);color:var(--ink);cursor:pointer}
+.pick option{background:var(--bg);color:var(--ink);font-weight:400}
+.pick.paid{background:var(--green);border-color:var(--green);color:#0b0b10;font-weight:600}
+.pick.miss{border-color:var(--late);font-weight:600}
+.sign{display:none}
 button{font:inherit;font-size:14px;min-height:44px;width:84px;border:1px solid var(--mute);border-radius:4px;background:none;color:inherit;cursor:pointer}
 button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#0b0b10;font-weight:600}
 .plans{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
@@ -76,8 +80,7 @@ header,main{padding:0;background:none;color:#000}
 table{font-size:10pt}th,td{padding:3px 6px}th{font-size:10pt;color:#000;border-bottom:1.5px solid #000}
 thead{display:table-header-group}tr{break-inside:avoid}
 td small{display:inline;margin-left:8px;font-size:9pt}
-#rows button,#rows button[aria-pressed=true]{all:unset;font-size:10pt}
-#rows button[aria-pressed=true]{font-weight:600}
+.pick{display:none}.sign{display:inline}.sign.paid,.sign.miss{font-weight:600}
 }
 </style>
 </head>
@@ -141,8 +144,8 @@ km:{title:'តារាងសងប្រាក់',left:'ប្រាក់ន�
   no:'ខែទី',due:'ថ្ងៃត្រូវបង់',pay:'ប្រាក់បង់',bal:'នៅសល់',state:'ស្ថានភាព',
   months:['មករា','កុម្ភៈ','មីនា','មេសា','ឧសភា','មិថុនា','កក្កដា','សីហា','កញ្ញា','តុលា','វិច្ឆិកា','ធ្នូ'],
   done:(a,b)=>`បានបង់ ${a} ក្នុងចំណោម ${b} ខែ`,paidSum:m=>`បង់រួច ${m}`,last:d=>`បង់ចុងក្រោយ ${d}`,clear:'សងអស់ហើយ',
-  moveTo:n=>`រំលង បូកទៅខែទី ${n}`,movedTo:n=>`រំលង បង់រួមក្នុងខែទី ${n}`,holds:a=>`រួមទាំងខែទី ${a.join(', ')} ដែលរំលង`,
-  late:'ហួសកាលកំណត់',next:'ត្រូវបង់បន្ទាប់',interest:m=>`ការប្រាក់ ${m}`,yes:'បង់រួច',not:'មិនទាន់',mark:n=>`ខែទី ${n} បង់រួច`,
+  added:'មិនបានបង់ បន្ថែម 1 ខែនៅចុង',extra:'ខែបន្ថែម',
+  next:'ត្រូវបង់បន្ទាប់',interest:m=>`ការប្រាក់ ${m}`,yes:'បង់រួច',not:'មិនទាន់',skip:'✗ មិនបានបង់',mark:n=>`ស្ថានភាពខែទី ${n}`,
   loading:'កំពុងបើកទិន្នន័យ…',saving:'កំពុងរក្សាទុក…',saved:'បានរក្សាទុក',saveFail:'រក្សាទុកមិនបាន សូមព្យាយាមម្ដងទៀត',
   local:'ទិន្នន័យរក្សាទុកតែក្នុង browser នេះប៉ុណ្ណោះ',loadFail:'បើកទិន្នន័យមិនបាន សូមបើកទំព័រនេះម្ដងទៀត',hint:'ចុចប៊ូតុងក្នុងតារាង ពេលបង់ប្រាក់រួច',
   badAmount:'សូមបញ្ចូលចំនួនប្រាក់ធំជាង 0',badRate:'ការប្រាក់ត្រូវនៅចន្លោះ 0 ដល់ 100%',badDate:'សូមជ្រើសរើសថ្ងៃបង់ដំបូង',badPay:'ប្រាក់បង់ប្រចាំខែតិចពេក មិនអាចសងអស់ក្នុង 600 ខែ',
@@ -156,7 +159,7 @@ en:{title:'Loan repayment schedule',left:'Still owed',info:'Loan details',plan:'
   no:'No.',due:'Due date',pay:'Payment',bal:'Balance',state:'Status',
   months:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
   done:(a,b)=>`${a} of ${b} payments made`,paidSum:m=>`${m} paid`,last:d=>`Last payment ${d}`,clear:'Fully paid',
-  late:'Overdue',moveTo:n=>`Skipped, added to payment ${n}`,movedTo:n=>`Skipped, paid with payment ${n}`,holds:a=>`Includes skipped payment ${a.join(', ')}`,next:'Next payment',interest:m=>`Interest ${m}`,yes:'Paid',not:'Not yet',mark:n=>`Payment ${n} paid`,
+  added:'Not paid, 1 month added at the end',extra:'Added month',next:'Next payment',interest:m=>`Interest ${m}`,yes:'Paid',not:'Not yet',skip:'✗ Not paid',mark:n=>`Status of payment ${n}`,
   loading:'Loading…',saving:'Saving…',saved:'Saved',saveFail:'Could not save. Please try again.',
   local:'Saved in this browser only',loadFail:'Could not load your data. Please reopen this page.',hint:'Press the button in the table once a payment is made',
   badAmount:'Enter an amount greater than 0',badRate:'Interest must be between 0 and 100%',badDate:'Choose the first payment date',badPay:'The monthly payment is too small to clear the loan within 600 months',
@@ -170,7 +173,7 @@ let lang='km',note='loading';
 try{if(localStorage.getItem('loan-lang')==='en')lang='en'}catch(e){}
 let T=TEXT[lang];
 const KEYS=['name','principal','monthly','rate','start'];
-// loans: id -> {name, principal, monthly, rate, start, at}; paid: id -> {month number: true, or the later month it was paid with}
+// loans: id -> {name, principal, monthly, rate, start, at}; paid: id -> {month number: true, 0 = not paid}
 const FIRST={name:'',principal:9000,monthly:300,rate:0,start:'2027-01-01',at:0};
 let loans={},paid={},cur='main',db=null,ready=false,saving=false,sure=false;
 try{cur=localStorage.getItem('loan-current')||'main'}catch(e){}
@@ -214,25 +217,30 @@ const clean=d=>{
 const all=()=>{const ids=Object.keys(loans).sort((a,b)=>loans[a].at-loans[b].at);return ids.length?ids:['main']};
 const get=id=>loans[id]||FIRST;
 const label=id=>get(id).name||T.plan1(all().indexOf(id)+1);
-// The schedule as it really went: a skipped month pays nothing and its money moves to the next open month.
-// state: paid | miss (skipped) | open; to: month that takes the money; from: skipped months included here.
+// The schedule as it really went: an unpaid month pays nothing and adds one month at the end,
+// so every payment stays the same size. state: paid | miss (not paid) | open.
 const plan=(l,marks)=>{
-  const today=iso(new Date()),rows=schedule(l).map(r=>({...r,from:[],to:0}));
-  const on=r=>{const v=marks[r.n];return typeof v==='number'?!!marks[v]:!!v};
-  const open=rows.find(r=>!on(r)&&r.date>=today),at={};
-  for(const r of rows){at[r.n]=r;r.settled=on(r);r.state=r.settled?'paid':r.date<today?'miss':'open'}
-  for(const r of rows){
-    const v=marks[r.n],to=r.settled?typeof v==='number'&&at[v]:r.state==='miss'&&open;
-    if(!to)continue;
-    to.amount+=r.amount;to.interest+=r.interest;to.from.push(r.n);
-    r.amount=r.interest=0;r.to=to.n;r.state='miss';
+  const today=iso(new Date()),base=schedule(l),rows=[];
+  let bal=Math.round(l.principal*100),k=0;
+  for(let n=1;k<base.length&&n<1000;n++){
+    const date=due(l.start,n-1),state=marks[n]?'paid':marks[n]===0||date<today?'miss':'open';
+    const {amount,interest}=state==='miss'?{amount:0,interest:0}:base[k++];
+    bal-=amount-interest;
+    rows.push({n,date,amount,interest,bal,state,extra:n>base.length});
   }
-  let bal=Math.round(l.principal*100);
-  for(const r of rows)r.bal=bal-=r.amount-r.interest;
-  const done=rows.filter(r=>r.settled),sum=f=>rows.reduce((s,r)=>s+(r.state==='paid'?f(r):0),0);
-  return{rows,done:done.length,open,paid:sum(r=>r.amount),left:Math.round(l.principal*100)-sum(r=>r.amount-r.interest)};
+  const paid=rows.filter(r=>r.state==='paid'),sum=f=>paid.reduce((s,r)=>s+f(r),0);
+  return{rows,total:base.length,done:paid.length,next:rows.find(r=>r.state==='open'),
+    paid:sum(r=>r.amount),left:Math.round(l.principal*100)-sum(r=>r.amount-r.interest)};
 };
-const remark=r=>r.to?(r.settled?T.movedTo:T.moveTo)(r.to):r.state==='miss'?T.late:r.from.length?T.holds(r.from):'';
+// Marks after choosing paid, miss or open for month n; marks past the end of the schedule are dropped.
+const choose=(l,marks,n,state)=>{
+  const p={...marks};delete p[n];
+  if(state!=='open')p[n]=state==='paid'||0;
+  const size=plan(l,p).rows.length;
+  for(const k in p)if(k>size)delete p[k];
+  return p;
+};
+const remark=r=>r.state==='miss'?T.added:r.extra?T.extra:'';
 const sign=r=>r.state==='paid'?T.yes:r.state==='miss'?'✗':T.not;
 const pick=id=>{cur=id;sure=false;try{localStorage.setItem('loan-current',id)}catch(e){}};
 
@@ -272,11 +280,11 @@ const wordFile=()=>{
   const body=para(T.title,{b:1,z:34})+para(label(cur),{b:1,z:26})
     +[[T.principal,l.principal.toLocaleString('en-US')],[T.monthly,l.monthly.toLocaleString('en-US')],[T.rate,l.rate],[T.start,show(l.start)]].map(([k,v])=>para(`${k}: ${v}`,{after:20})).join('')
     +para(`${T.left}: ${money(now.left)}`,{b:1,z:24,after:20})
-    +para(`${T.done(now.done,rows.length)}   ${T.paidSum(money(now.paid))}`,{after:160})
+    +para(`${T.done(now.done,now.total)}   ${T.paidSum(money(now.paid))}`,{after:160})
     +`<w:tbl><w:tblPr><w:tblW w:w="9746" w:type="dxa"/><w:tblBorders>${['top','left','bottom','right','insideH','insideV'].map(b=>`<w:${b} w:val="single" w:sz="4" w:space="0" w:color="AAAAAA"/>`).join('')}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="30" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="30" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${W.map(w=>`<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>`
     +row([T.no,T.due,T.pay,T.bal,T.state],{head:1})
     +rows.map(x=>row([x.n,show(x.date)+(remark(x)?` (${remark(x)})`:''),money(x.amount)+(x.interest?` (${T.interest(money(x.interest))})`:''),money(x.bal),sign(x)],{paid:x.state!=='open'})).join('')
-    +'</w:tbl>'+para('',{after:0});
+    +'</w:tbl><w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr></w:p>';
   const xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',ns='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"',pkg='http://schemas.openxmlformats.org/package/2006/',off='http://schemas.openxmlformats.org/officeDocument/2006/relationships/',ct='application/vnd.openxmlformats-officedocument.wordprocessingml.';
   return zip([
     ['[Content_Types].xml',`${xml}<Types xmlns="${pkg}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="${ct}document.main+xml"/><Override PartName="/word/styles.xml" ContentType="${ct}styles+xml"/></Types>`],
@@ -291,8 +299,7 @@ const fileName=()=>label(cur).replace(/[\\/:*?"<>|\x00-\x1f]/g,' ').trim()||'loa
 const render=()=>{
   const ids=all();if(ready&&!ids.includes(cur))pick(ids[0]);
   const loan=get(cur),mine=paid[cur]||{};
-  const {rows,done,left,open,paid:sum}=plan(loan,mine);
-  const next=open||rows.find(r=>!r.settled),off=!ready||saving;
+  const {rows,total,done,left,next,paid:sum}=plan(loan,mine),today=iso(new Date()),off=!ready||saving;
   $('who').textContent=label(cur);
   $('plans').replaceChildren(...ids.map(id=>{
     const b=document.createElement('button'),m=document.createElement('small');
@@ -303,8 +310,8 @@ const render=()=>{
   $('del').textContent=sure?T.sure:T.del;$('del').className=sure?'sure':'';$('del').disabled=off||ids.length<2;
   $('left').textContent=money(left);
   $('bar').style.gap=rows.length>60?'0':'';
-  $('bar').innerHTML=rows.map(r=>`<i class="${r.settled?'on':''}"></i>`).join('');
-  $('done').textContent=T.done(done,rows.length);
+  $('bar').innerHTML=rows.filter(r=>r.state!=='miss').map(r=>`<i class="${r.state==='paid'?'on':''}"></i>`).join('');
+  $('done').textContent=T.done(done,total);
   $('paid').textContent=T.paidSum(money(sum));
   $('end').textContent=next?T.last(show(rows[rows.length-1].date)):T.clear;
   $('facts').textContent=summary(loan);
@@ -312,9 +319,11 @@ const render=()=>{
   for(const k of KEYS){const e=$(k);if(document.activeElement!==e)e.value=k==='name'?label(cur):loan[k];e.disabled=!ready}
   const focus=document.activeElement?.dataset?.n;
   $('rows').innerHTML=rows.map(r=>{
-    const p=r.state==='paid',miss=r.state==='miss',about=[r===next&&!miss?T.next:'',remark(r)].filter(Boolean).join(' · ');
-    return `<tr class="${r===next?'next ':''}${miss?'late':''}"><td>${r.n}</td><td>${show(r.date)}${about?`<small>${about}</small>`:''}</td><td>${money(r.amount)}${r.interest?`<small>${T.interest(money(r.interest))}</small>`:''}</td><td>${money(r.bal)}</td><td><button type="button" data-n="${r.n}" aria-pressed="${p}" class="${miss?'miss':''}" aria-label="${T.mark(r.n)}" ${ready&&!saving?'':'disabled'}>${sign(r)}</button></td></tr>`}).join('');
-  if(focus)document.querySelector(`button[data-n="${focus}"]`)?.focus({preventScroll:true});
+    const miss=r.state==='miss',about=[r===next&&!miss?T.next:'',remark(r)].filter(Boolean).join(' · ');
+    const options=[['paid',T.yes],['miss',T.skip],...(r.date<today?[]:[['open',T.not]])].map(([v,t])=>`<option value="${v}"${v===r.state?' selected':''}>${t}</option>`).join('');
+    return `<tr class="${r===next?'next ':''}${miss?'late':''}"><td>${r.n}</td><td>${show(r.date)}${about?`<small>${about}</small>`:''}</td><td>${money(r.amount)}${r.interest?`<small>${T.interest(money(r.interest))}</small>`:''}</td><td>${money(r.bal)}</td><td><select class="pick ${r.state}" data-n="${r.n}" aria-label="${T.mark(r.n)}"${off?' disabled':''}>${options}</select><span class="sign ${r.state}">${sign(r)}</span></td></tr>`;
+  }).join('');
+  if(focus)document.querySelector(`select[data-n="${focus}"]`)?.focus({preventScroll:true});
 };
 
 const LOCAL='loan-schedule';
@@ -422,7 +431,7 @@ const merge=(base,mine,theirs)=>{
   const b=base?facts(base):{},m=facts(mine),t=facts(theirs),out={loans:{},paid:{}},pick=k=>m[k]!==b[k]?m[k]:t[k];
   const keys=[...new Set([...Object.keys(m),...Object.keys(t)])];
   for(const k of keys)if(k[0]==='L'&&pick(k)){const id=k.slice(2);out.loans[id]=JSON.parse(pick(k));out.paid[id]={}}
-  for(const k of keys)if(k[0]==='P'&&pick(k)){const[,id,n]=k.split(' ');if(out.paid[id])out.paid[id][n]=pick(k)==='1'||Number(pick(k))}
+  for(const k of keys)if(k[0]==='P'&&pick(k)){const[,id,n]=k.split(' ');if(out.paid[id])out.paid[id][n]=pick(k)==='0'?0:true}
   return out;
 };
 
@@ -508,13 +517,12 @@ $('del').addEventListener('click',()=>{
   const id=cur,ops=[['loan/'+id,null],...Object.keys(paid[id]||{}).map(n=>[payPath(id,n),null])];
   commit(()=>{delete loans[id];delete paid[id];pick(all()[0])},ops);
 });
-$('rows').addEventListener('click',e=>{
-  const n=e.target.closest('button')?.dataset.n;if(!n||!ready||saving)return;
-  // Marking a month also settles the skipped months it includes; unmarking it releases them.
-  const id=cur,row=plan(get(id),paid[id]||{}).rows[n-1],to=row.state==='paid'?null:true;
-  const set=[[row.n,to],...row.from.map(m=>[m,to&&row.n])];
-  commit(()=>{const p=paid[id]||(paid[id]={});for(const [m,v] of set)if(v)p[m]=v;else delete p[m]},
-    set.map(([m,v])=>[payPath(id,m),v?{loan:id,n:m,paidOn:iso(new Date()),...(v===true?{}:{by:v})}:null]));
+$('rows').addEventListener('change',e=>{
+  const n=Number(e.target.dataset.n);if(!n||!ready||saving)return;
+  const id=cur,old=paid[id]||{},now=choose(get(id),old,n,e.target.value);
+  const keys=Object.keys({...old,...now}).filter(k=>old[k]!==now[k]);
+  commit(()=>{paid[id]=now},
+    keys.map(k=>[payPath(id,k),now[k]===undefined?null:{loan:id,n:Number(k),paidOn:iso(new Date()),...(now[k]===true?{}:{by:now[k]})}]));
 });
 
 // Reads the saved shape, and the older one that held a single loan.
@@ -524,7 +532,7 @@ const parse=s=>{
   for(const id of Object.keys(from)){
     const l=/^[a-z0-9]{1,40}$/.test(id)&&clean(from[id]);if(!l)continue;
     out.loans[id]=l;out.paid[id]={};
-    for(const n of Object.keys(marks[id]||{}))if(/^[1-9]\d{0,2}$/.test(n)&&marks[id][n]){const v=marks[id][n];out.paid[id][n]=Number.isInteger(v)&&v>n&&v<=600?v:true}
+    for(const n of Object.keys(marks[id]||{}))if(/^[1-9]\d{0,2}$/.test(n)&&(marks[id][n]||marks[id][n]===0)){const v=marks[id][n];out.paid[id][n]=v===0||(v>1&&!marks[id][v])?0:true}
   }
   return out;
 };
@@ -729,7 +737,7 @@ const boot=async()=>{
     loans={};s.docs.forEach(x=>{const l=clean(x.data());if(l)loans[x.id]=l});
     arrived('loan',s)}),fail);
   db.collection('payments').onSnapshot(s=>later(()=>{
-    paid={};s.docs.forEach(x=>{const d=x.data(),n=Number(d.n),id=String(d.loan||'main');if(n>0)(paid[id]||(paid[id]={}))[n]=d.by>n?Number(d.by):true});
+    paid={};s.docs.forEach(x=>{const d=x.data(),n=Number(d.n),id=String(d.loan||'main');if(n>0)(paid[id]||(paid[id]={}))[n]=d.by===0?0:true});
     arrived('pay',s)}),fail);
 };
 boot();
