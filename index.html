@@ -353,6 +353,8 @@ const openGate=m=>{
 const enterApp=note=>{
   mode='';$('pass').value=$('pass2').value='';showPass(false);
   try{localStorage.setItem('loan-user',vault.user)}catch(e){}
+  // Ask the browser not to clear this data when space runs low.
+  navigator.storage?.persist?.().catch(()=>{});
   $('gate').hidden=true;document.body.className='';$('logout').hidden=!vault;ready=true;render();say(note);scrollTo(0,0);
 };
 const tryGate=async()=>{
@@ -429,7 +431,12 @@ const boot=async()=>{
     try{
       // The single login of the previous version becomes an account.
       const old=stored();
-      if(old?.data){localStorage.setItem(slot(old.user),JSON.stringify(old));localStorage.removeItem(LOCAL)}
+      if(old?.data){
+        // Never replace a different account that already has this name.
+        let name=old.user,n=2;
+        while(stored(slot(name))&&stored(slot(name)).salt!==old.salt)name=`${old.user}-${n++}`;
+        localStorage.setItem(slot(name),JSON.stringify({...old,user:name}));localStorage.removeItem(LOCAL);
+      }
       list=accounts();$('user').value=lastUser();
     }catch(e){}
     const k=list.length&&await keptKey(),mine=k&&list.find(a=>a.salt===k.salt);
